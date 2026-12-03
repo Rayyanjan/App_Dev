@@ -1,35 +1,61 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
- 
+
 import 'api_service.dart';
+import 'database_helper.dart';
 import 'favorites_cubit.dart';
 import 'product.dart';
 import 'product_bloc.dart';
 import 'product_event.dart';
 import 'product_state.dart';
- 
-void main() => runApp(const MyApp());
- 
+import 'settings_service.dart';
+import 'dart:io';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+final settings = SettingsService();
+final ValueNotifier<bool> isDarkNotifier = ValueNotifier(false);
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
+  isDarkNotifier.value = await settings.isDarkMode();
+  runApp(const MyApp());
+}
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
- 
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) => ProductBloc(ApiService())..add(LoadProducts()),
+          create: (_) =>
+              ProductBloc(ApiService(), DatabaseHelper())..add(LoadProducts()),
         ),
         BlocProvider(create: (_) => FavoritesCubit()),
       ],
-      child: const MaterialApp(home: SplashScreen()),
+      child: ValueListenableBuilder<bool>(
+        valueListenable: isDarkNotifier,
+        builder: (context, isDark, _) {
+          return MaterialApp(
+            theme: ThemeData.light(useMaterial3: true),
+            darkTheme: ThemeData.dark(useMaterial3: true),
+            themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
+            home: const SplashScreen(),
+          );
+        },
+      ),
     );
   }
 }
- 
+
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
- 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -47,16 +73,42 @@ class SplashScreen extends StatelessWidget {
     );
   }
 }
- 
-class HomeScreen extends StatelessWidget {
+
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
- 
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Restore the category the user had selected last time
+    settings.getLastCategory().then((cat) {
+      if (cat != null && mounted) {
+        context.read<ProductBloc>().add(FilterByCategory(cat));
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Product Explorer'),
         actions: [
+          ValueListenableBuilder<bool>(
+            valueListenable: isDarkNotifier,
+            builder: (context, isDark, _) => Switch(
+              value: isDark,
+              onChanged: (value) async {
+                await settings.setDarkMode(value);
+                isDarkNotifier.value = value;
+              },
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.favorite),
             onPressed: () => Navigator.push(
@@ -89,9 +141,12 @@ class HomeScreen extends StatelessWidget {
                     ChoiceChip(
                       label: const Text('All'),
                       selected: state.selectedCategory == null,
-                      onSelected: (_) => context
-                          .read<ProductBloc>()
-                          .add(FilterByCategory(null)),
+                      onSelected: (_) {
+                        context
+                            .read<ProductBloc>()
+                            .add(FilterByCategory(null));
+                        settings.setLastCategory(null);
+                      },
                     ),
                     ...state.categories.map(
                       (c) => Padding(
@@ -99,9 +154,12 @@ class HomeScreen extends StatelessWidget {
                         child: ChoiceChip(
                           label: Text(c),
                           selected: state.selectedCategory == c,
-                          onSelected: (_) => context
-                              .read<ProductBloc>()
-                              .add(FilterByCategory(c)),
+                          onSelected: (_) {
+                            context
+                                .read<ProductBloc>()
+                                .add(FilterByCategory(c));
+                            settings.setLastCategory(c);
+                          },
                         ),
                       ),
                     ),
@@ -138,11 +196,11 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
- 
+
 class ProductCard extends StatelessWidget {
   final Product product;
-  const ProductCard({required this.product});
- 
+  const ProductCard({super.key, required this.product});
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -183,11 +241,11 @@ class ProductCard extends StatelessWidget {
     );
   }
 }
- 
+
 class ProductDetailScreen extends StatelessWidget {
   final Product product;
   const ProductDetailScreen({super.key, required this.product});
- 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -224,7 +282,7 @@ class ProductDetailScreen extends StatelessWidget {
 
 class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key});
- 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -267,4 +325,3 @@ class FavoritesScreen extends StatelessWidget {
     );
   }
 }
- 
