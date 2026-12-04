@@ -1,4 +1,4 @@
-include import 'post.dart';
+import 'post.dart';
 
 class AlreadyClaimedException implements Exception {}
 class PostNotFoundException implements Exception {}
