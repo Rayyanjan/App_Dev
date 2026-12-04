@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "52919914009",
+    "project_id": "lostnfound-59d51",
+    "storage_bucket": "lostnfound-59d51.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:52919914009:android:a4b94449466618d86e6488",
+        "android_client_info": {
+          "package_name": "com.example.lost_found"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDQ_fsTEoiP0v5SmoHjx50u5YeYkkhgDpU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
