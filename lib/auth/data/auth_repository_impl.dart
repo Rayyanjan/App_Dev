@@ -19,11 +19,32 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> signOut() => _auth.signOut();
 
-  Future<void> _wrap(Future<void> Function() action) async {
-    try {
-      await action();
-    } on FirebaseAuthException catch (e) {
-      throw AuthException(e.message ?? 'Authentication failed');
-    }
+Future<void> _wrap(Future<void> Function() action) async {
+  try {
+    await action();
+  } on FirebaseAuthException catch (e) {
+    throw AuthException(_friendly(e));
   }
+}
+
+String _friendly(FirebaseAuthException e) {
+  switch (e.code) {
+    case 'email-already-in-use':
+      return 'This email already has an account. Log in instead.';
+    case 'weak-password':
+      return 'Password must be at least 6 characters.';
+    case 'invalid-email':
+      return 'Please enter a valid email.';
+    case 'operation-not-allowed':
+      return 'Email/Password sign-in is not enabled in Firebase Console.';
+    case 'invalid-credential':
+    case 'wrong-password':
+    case 'user-not-found':
+      return 'Wrong email or password.';
+    case 'network-request-failed':
+      return 'No network connection.';
+    default:
+      return '${e.code}: ${e.message}';
+  }
+}
 }
