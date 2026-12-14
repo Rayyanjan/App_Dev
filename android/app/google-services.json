@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "752852546995",
+    "project_id": "khelo-2e7d2",
+    "storage_bucket": "khelo-2e7d2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:752852546995:android:b29fdbcbdc881f073ac7c6",
+        "android_client_info": {
+          "package_name": "com.yourname.khelo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCRXRfImODP27UjGY7RfV6QoeEbF_SjJkY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
