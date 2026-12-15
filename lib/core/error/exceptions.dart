@@ -15,3 +15,7 @@ class AuthException implements Exception {
 class NetworkException implements Exception {
   const NetworkException();
 }
+
+class NotFoundException implements Exception {
+  const NotFoundException();
+}
