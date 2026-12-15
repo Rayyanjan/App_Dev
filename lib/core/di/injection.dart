@@ -39,10 +39,10 @@ void _initAuth() {
   // Presentation: a single AuthCubit shared app-wide
   sl.registerLazySingleton(
     () => AuthCubit(
-      signUp: sl(),
-      logIn: sl(),
-      logOut: sl(),
-      watchAuthState: sl(),
+      signUpUseCase: sl(),
+      logInUseCase: sl(),
+      logOutUseCase: sl(),
+      watchAuthStateUseCase: sl(),
     ),
   );
 }
