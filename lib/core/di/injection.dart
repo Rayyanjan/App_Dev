@@ -2,6 +2,16 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../features/auth/data/datasources/auth_remote_data_source.dart';
+import '../../features/auth/data/repositories/auth_repository_impl.dart';
+import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/auth/domain/usecases/get_current_user.dart';
+import '../../features/auth/domain/usecases/log_in.dart';
+import '../../features/auth/domain/usecases/log_out.dart';
+import '../../features/auth/domain/usecases/sign_up.dart';
+import '../../features/auth/domain/usecases/watch_auth_state.dart';
+import '../../features/auth/presentation/bloc/auth_cubit.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -9,6 +19,30 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<FirebaseAuth>(() => FirebaseAuth.instance);
   sl.registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance);
 
-  // Feature registrations get added here as we build each one:
-  // _initAuth(); _initVenues(); _initBookings(); ...
+  _initAuth();
+}
+
+void _initAuth() {
+  // Data
+  sl.registerLazySingleton<AuthRemoteDataSource>(
+    () => AuthRemoteDataSourceImpl(auth: sl(), firestore: sl()),
+  );
+  sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()));
+
+  // Use cases
+  sl.registerLazySingleton(() => SignUp(sl()));
+  sl.registerLazySingleton(() => LogIn(sl()));
+  sl.registerLazySingleton(() => LogOut(sl()));
+  sl.registerLazySingleton(() => GetCurrentUser(sl()));
+  sl.registerLazySingleton(() => WatchAuthState(sl()));
+
+  // Presentation: a single AuthCubit shared app-wide
+  sl.registerLazySingleton(
+    () => AuthCubit(
+      signUp: sl(),
+      logIn: sl(),
+      logOut: sl(),
+      watchAuthState: sl(),
+    ),
+  );
 }
