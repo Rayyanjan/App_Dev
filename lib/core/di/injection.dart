@@ -25,6 +25,7 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance);
 
   _initAuth();
+  _initSports();
 }
 
 void _initAuth() {
@@ -50,4 +51,13 @@ void _initAuth() {
       watchAuthStateUseCase: sl(),
     ),
   );
+}
+
+void _initSports() {
+  sl.registerLazySingleton<SportRemoteDataSource>(
+    () => SportRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<SportRepository>(() => SportRepositoryImpl(sl()));
+  sl.registerLazySingleton(() => GetSports(sl()));
+  sl.registerLazySingleton(() => GetSportById(sl()));
 }
