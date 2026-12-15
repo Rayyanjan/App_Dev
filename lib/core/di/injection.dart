@@ -11,6 +11,11 @@ import '../../features/auth/domain/usecases/log_out.dart';
 import '../../features/auth/domain/usecases/sign_up.dart';
 import '../../features/auth/domain/usecases/watch_auth_state.dart';
 import '../../features/auth/presentation/bloc/auth_cubit.dart';
+import '../../features/sports/data/datasources/sport_remote_data_source.dart';
+import '../../features/sports/data/repositories/sport_repository_impl.dart';
+import '../../features/sports/domain/repositories/sport_repository.dart';
+import '../../features/sports/domain/usecases/get_sport_by_id.dart';
+import '../../features/sports/domain/usecases/get_sports.dart';
 
 final sl = GetIt.instance;
 
