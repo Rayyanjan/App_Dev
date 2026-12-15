@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Any signed-in user can read profiles (needed to show names),
+    // but only create and edit their own.
+    match /users/{uid} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.auth.uid == uid;
+      allow update: if request.auth != null && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    match /sports/{sportId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Temporary: signed-in users can read other collections, writes
+    // are locked until each feature's rules are written.
+    match /{document=**} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+  }
+}
