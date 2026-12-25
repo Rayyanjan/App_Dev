@@ -1,7 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
-
+import '../../features/venues/data/datasources/venue_remote_data_source.dart';
+import '../../features/venues/data/repositories/venue_repository_impl.dart';
+import '../../features/venues/domain/repositories/venue_repository.dart';
+import '../../features/venues/domain/usecases/get_venue_by_id.dart';
+import '../../features/venues/domain/usecases/watch_units.dart';
+import '../../features/venues/domain/usecases/watch_venues.dart';
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
@@ -26,6 +31,7 @@ Future<void> initDependencies() async {
 
   _initAuth();
   _initSports();
+  _initVenues();
 }
 
 void _initAuth() {
@@ -60,4 +66,14 @@ void _initSports() {
   sl.registerLazySingleton<SportRepository>(() => SportRepositoryImpl(sl()));
   sl.registerLazySingleton(() => GetSports(sl()));
   sl.registerLazySingleton(() => GetSportById(sl()));
+}
+
+void _initVenues() {
+  sl.registerLazySingleton<VenueRemoteDataSource>(
+    () => VenueRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<VenueRepository>(() => VenueRepositoryImpl(sl()));
+  sl.registerLazySingleton(() => WatchVenues(sl()));
+  sl.registerLazySingleton(() => GetVenueById(sl()));
+  sl.registerLazySingleton(() => WatchUnits(sl()));
 }
