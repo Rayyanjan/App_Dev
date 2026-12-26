@@ -84,11 +84,11 @@ class _ProfileTab extends StatelessWidget {
             IconButton(
               tooltip: 'Seed demo data',
               icon: const Icon(Icons.cloud_upload_rounded),
-              onPressed: () async {
+                            onPressed: () async {
                 final messenger = ScaffoldMessenger.of(context);
-                var message = 'Sports seeded';
+                var message = 'Venues seeded';
                 try {
-                  await SeedData.seedSports(FirebaseFirestore.instance);
+                  await SeedData.seedVenues(FirebaseFirestore.instance);
                 } on FirebaseException catch (e) {
                   message = 'Seeding failed: ${e.code}';
                 }

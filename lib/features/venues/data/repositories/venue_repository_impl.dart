@@ -12,13 +12,21 @@ class VenueRepositoryImpl implements VenueRepository {
   final VenueRemoteDataSource remote;
   const VenueRepositoryImpl(this.remote);
 
-  @override
+@override
   Stream<Either<Failure, List<Venue>>> watchVenues({String? sportId}) =>
-      _guardStream<List<Venue>>(remote.watchVenues(sportId: sportId));
+      _guardStream<List<Venue>>(
+        remote
+            .watchVenues(sportId: sportId)
+            .map<List<Venue>>((list) => List<Venue>.of(list)),
+      );
 
   @override
   Stream<Either<Failure, List<VenueUnit>>> watchUnits(String venueId) =>
-      _guardStream<List<VenueUnit>>(remote.watchUnits(venueId));
+      _guardStream<List<VenueUnit>>(
+        remote
+            .watchUnits(venueId)
+            .map<List<VenueUnit>>((list) => List<VenueUnit>.of(list)),
+      );
 
   @override
   Future<Either<Failure, Venue>> getVenueById(String id) async {

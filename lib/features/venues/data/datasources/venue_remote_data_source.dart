@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../../core/error/exceptions.dart';
 import '../models/venue_model.dart';
 import '../models/venue_unit_model.dart';
+import 'package:flutter/foundation.dart';
 
 abstract class VenueRemoteDataSource {
   Stream<List<VenueModel>> watchVenues({String? sportId});
@@ -20,9 +21,13 @@ class VenueRemoteDataSourceImpl implements VenueRemoteDataSource {
     if (sportId != null) {
       query = query.where('sportIds', arrayContains: sportId);
     }
-    return query.snapshots().map(
-          (snap) => snap.docs.map(VenueModel.fromFirestore).toList(),
-        );
+        debugPrint('venues: listening, sport=$sportId');
+    return query.snapshots().map((snap) {
+      debugPrint(
+        'venues: got ${snap.docs.length}, fromCache=${snap.metadata.isFromCache}',
+      );
+      return snap.docs.map(VenueModel.fromFirestore).toList();
+    });
   }
 
   @override
