@@ -46,8 +46,22 @@ class VenuesBloc extends Bloc<VenuesEvent, VenuesState> {
 
     // Only the sport goes to the server. Search and the other filters are
     // applied to the cached list, so typing never re-queries Firestore.
+        // Creating the stream can itself throw. Without this guard the handler
+    // dies and the UI stays on the loading spinner forever.
+    final Stream<Either<Failure, List<Venue>>> stream;
+    try {
+      stream = watchVenues(
+        WatchVenuesParams(VenueFilter(sportId: _filter.sportId)),
+      );
+    } catch (_) {
+      emit(VenuesError(_filter, 'Could not load venues.'));
+      return;
+    }
+
+    // Only the sport goes to the server. Search and the other filters are
+    // applied to the cached list, so typing never re-queries Firestore.
     await emit.forEach<Either<Failure, List<Venue>>>(
-      watchVenues(WatchVenuesParams(VenueFilter(sportId: _filter.sportId))),
+      stream,
       onData: (result) => result.fold(
         (failure) {
           _all = null;

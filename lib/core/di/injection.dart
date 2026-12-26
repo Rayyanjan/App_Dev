@@ -24,6 +24,7 @@ import '../../features/sports/domain/usecases/get_sports.dart';
 
 import '../../features/venues/presentation/bloc/venues_bloc.dart';
 import '../../features/sports/presentation/bloc/sports_cubit.dart';
+import '../../features/venues/presentation/bloc/venue_detail_cubit.dart';
 
 final sl = GetIt.instance;
 
