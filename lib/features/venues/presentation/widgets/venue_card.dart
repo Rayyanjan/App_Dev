@@ -16,7 +16,16 @@ class VenueCard extends StatelessWidget {
   final Venue venue;
   final Map<String, String> sportNames;
 
-  const VenueCard({super.key, required this.venue, required this.sportNames});
+  /// Optional, so the card can still be built without navigation
+  /// (for example in a golden test).
+  final VoidCallback? onTap;
+
+  const VenueCard({
+    super.key,
+    required this.venue,
+    required this.sportNames,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,51 +35,54 @@ class VenueCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            height: 72,
-            width: double.infinity,
-            child: CustomPaint(painter: _PitchPainter()),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(venue.name, style: text.titleMedium),
-                const SizedBox(height: AppSpacing.xs),
-                Text(venue.area, style: text.bodyMedium),
-                const SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    for (final id in venue.sportIds)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm,
-                            vertical: AppSpacing.xs),
-                        decoration: BoxDecoration(
-                          color: sportColor(id).withValues(alpha: 0.14),
-                          borderRadius:
-                              BorderRadius.circular(AppSpacing.radiusSm),
-                        ),
-                        child: Text(
-                          sportNames[id] ?? id,
-                          style: text.labelSmall
-                              ?.copyWith(color: AppColors.textPrimary),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text('From Rs $price per hour', style: text.titleMedium),
-              ],
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: 72,
+              width: double.infinity,
+              child: CustomPaint(painter: _PitchPainter()),
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(venue.name, style: text.titleMedium),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(venue.area, style: text.bodyMedium),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      for (final id in venue.sportIds)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                              vertical: AppSpacing.xs),
+                          decoration: BoxDecoration(
+                            color: sportColor(id).withValues(alpha: 0.14),
+                            borderRadius:
+                                BorderRadius.circular(AppSpacing.radiusSm),
+                          ),
+                          child: Text(
+                            sportNames[id] ?? id,
+                            style: text.labelSmall
+                                ?.copyWith(color: AppColors.textPrimary),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text('From Rs $price per hour', style: text.titleMedium),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

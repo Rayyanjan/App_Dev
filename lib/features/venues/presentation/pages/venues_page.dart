@@ -7,6 +7,7 @@ import '../bloc/venues_bloc.dart';
 import '../bloc/venues_event.dart';
 import '../bloc/venues_state.dart';
 import '../widgets/venue_card.dart';
+import 'venue_detail_page.dart';
 import '../widgets/venue_filter_sheet.dart';
 
 class VenuesPage extends StatefulWidget {
@@ -100,32 +101,37 @@ class _VenuesPageState extends State<VenuesPage> {
             child: switch (state) {
               VenuesLoading() => const LoadingView(),
               VenuesError(:final message) => ErrorView(
-                  message: message,
-                  onRetry: () => bloc.add(const VenuesSubscribed()),
-                ),
+                message: message,
+                onRetry: () => bloc.add(const VenuesSubscribed()),
+              ),
               VenuesEmpty() => Center(
-                  child: SingleChildScrollView(
-                    child: filter.isEmpty
-                        ? const EmptyView(
-                            title: 'No venues yet',
-                            message: 'Venues appear here once they are listed.',
-                          )
-                        : EmptyView(
-                            title: 'No matches',
-                            message: 'Try another search or fewer filters.',
-                            actionLabel: 'Clear filters',
-                            onAction: _clearAll,
-                          ),
-                  ),
+                child: SingleChildScrollView(
+                  child: filter.isEmpty
+                      ? const EmptyView(
+                          title: 'No venues yet',
+                          message: 'Venues appear here once they are listed.',
+                        )
+                      : EmptyView(
+                          title: 'No matches',
+                          message: 'Try another search or fewer filters.',
+                          actionLabel: 'Clear filters',
+                          onAction: _clearAll,
+                        ),
                 ),
+              ),
               VenuesLoaded(:final venues) => ListView.separated(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  itemCount: venues.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.md),
-                  itemBuilder: (_, i) =>
-                      VenueCard(venue: venues[i], sportNames: names),
+                padding: const EdgeInsets.all(AppSpacing.md),
+                itemCount: venues.length,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppSpacing.md),
+                itemBuilder: (_, i) => VenueCard(
+                  venue: venues[i],
+                  sportNames: names,
+                  onTap: () => Navigator.of(
+                    context,
+                  ).push(VenueDetailPage.route(venues[i].id)),
                 ),
+              ),
             },
           ),
         ],

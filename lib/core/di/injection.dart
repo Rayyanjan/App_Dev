@@ -82,4 +82,7 @@ void _initVenues() {
   sl.registerLazySingleton(() => GetVenueById(sl()));
   sl.registerLazySingleton(() => WatchUnits(sl()));
   sl.registerFactory(() => VenuesBloc(watchVenues: sl()));
+  sl.registerFactory(
+    () => VenueDetailCubit(getVenueById: sl(), watchUnits: sl()),
+  );
 }
