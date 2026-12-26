@@ -16,6 +16,20 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    match /venues/{venueId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+                    && request.resource.data.ownerId == request.auth.uid;
+      allow update, delete: if request.auth != null
+                    && resource.data.ownerId == request.auth.uid;
+
+      match /units/{unitId} {
+        allow read: if request.auth != null;
+        allow write: if request.auth != null
+          && get(/databases/$(database)/documents/venues/$(venueId)).data.ownerId              == request.auth.uid;
+      }
+    }
+
     // Temporary: signed-in users can read other collections, writes
     // are locked until each feature's rules are written.
     match /{document=**} {
