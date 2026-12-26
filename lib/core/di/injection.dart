@@ -22,6 +22,8 @@ import '../../features/sports/domain/repositories/sport_repository.dart';
 import '../../features/sports/domain/usecases/get_sport_by_id.dart';
 import '../../features/sports/domain/usecases/get_sports.dart';
 
+import '../../features/venues/presentation/bloc/venues_bloc.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -76,4 +78,5 @@ void _initVenues() {
   sl.registerLazySingleton(() => WatchVenues(sl()));
   sl.registerLazySingleton(() => GetVenueById(sl()));
   sl.registerLazySingleton(() => WatchUnits(sl()));
+  sl.registerFactory(() => VenuesBloc(watchVenues: sl()));
 }

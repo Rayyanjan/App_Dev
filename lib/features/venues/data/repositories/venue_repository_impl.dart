@@ -6,6 +6,7 @@ import '../../domain/entities/venue.dart';
 import '../../domain/entities/venue_unit.dart';
 import '../../domain/repositories/venue_repository.dart';
 import '../datasources/venue_remote_data_source.dart';
+import 'dart:async';
 
 class VenueRepositoryImpl implements VenueRepository {
   final VenueRemoteDataSource remote;
@@ -30,21 +31,22 @@ class VenueRepositoryImpl implements VenueRepository {
     }
   }
 
-  /// Wraps each emitted value in Right, and turns a stream error into a Left
-  /// instead of letting a FirebaseException reach the UI.
-  Stream<Either<Failure, T>> _guardStream<T>(Stream<T> source) async* {
-    try {
-      await for (final value in source) {
-        yield Right<Failure, T>(value);
-      }
-    } on FirebaseException catch (e) {
-      yield Left<Failure, T>(
-        e.code == 'permission-denied'
-            ? const PermissionFailure()
-            : e.code == 'unavailable'
-                ? const NetworkFailure()
-                : ServerFailure(e.message ?? 'Could not load data.'),
+   /// Wraps each value in Right and turns any stream error into a Left,
+  /// so no raw exception reaches the UI.
+  Stream<Either<Failure, T>> _guardStream<T>(Stream<T> source) =>
+      source.transform(
+        StreamTransformer<T, Either<Failure, T>>.fromHandlers(
+          handleData: (value, sink) => sink.add(Right<Failure, T>(value)),
+          handleError: (error, stackTrace, sink) =>
+              sink.add(Left<Failure, T>(_toFailure(error))),
+        ),
       );
+
+  Failure _toFailure(Object error) {
+    if (error is FirebaseException) {
+      if (error.code == 'permission-denied') return const PermissionFailure();
+      if (error.code == 'unavailable') return const NetworkFailure();
     }
+    return const ServerFailure('Could not load data.');
   }
 }
