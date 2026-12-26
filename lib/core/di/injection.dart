@@ -23,6 +23,7 @@ import '../../features/sports/domain/usecases/get_sport_by_id.dart';
 import '../../features/sports/domain/usecases/get_sports.dart';
 
 import '../../features/venues/presentation/bloc/venues_bloc.dart';
+import '../../features/sports/presentation/bloc/sports_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -68,6 +69,7 @@ void _initSports() {
   sl.registerLazySingleton<SportRepository>(() => SportRepositoryImpl(sl()));
   sl.registerLazySingleton(() => GetSports(sl()));
   sl.registerLazySingleton(() => GetSportById(sl()));
+  sl.registerFactory(() => SportsCubit(getSports: sl()));
 }
 
 void _initVenues() {

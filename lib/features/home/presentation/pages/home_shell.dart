@@ -1,0 +1,114 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/seed/seed_data.dart';
+import '../../../../core/widgets/state_views.dart';
+import '../../../auth/presentation/bloc/auth_cubit.dart';
+import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../sports/presentation/bloc/sports_cubit.dart';
+import '../../../venues/presentation/bloc/venues_bloc.dart';
+import '../../../venues/presentation/bloc/venues_event.dart';
+import '../../../venues/presentation/pages/venues_page.dart';
+
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key});
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => sl<VenuesBloc>()..add(const VenuesSubscribed()),
+        ),
+        BlocProvider(create: (_) => sl<SportsCubit>()..load()),
+      ],
+      child: Scaffold(
+        body: IndexedStack(
+          index: _index,
+          children: const [
+            VenuesPage(),
+            EmptyView(
+              icon: Icons.groups_rounded,
+              title: 'Teams',
+              message: 'Team finder is coming soon.',
+            ),
+            EmptyView(
+              icon: Icons.person_search_rounded,
+              title: 'Players',
+              message: 'Player finder is coming soon.',
+            ),
+            _ProfileTab(),
+          ],
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (i) => setState(() => _index = i),
+          destinations: const [
+            NavigationDestination(
+                icon: Icon(Icons.stadium_rounded), label: 'Venues'),
+            NavigationDestination(
+                icon: Icon(Icons.groups_rounded), label: 'Teams'),
+            NavigationDestination(
+                icon: Icon(Icons.person_search_rounded), label: 'Players'),
+            NavigationDestination(
+                icon: Icon(Icons.person_rounded), label: 'Profile'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileTab extends StatelessWidget {
+  const _ProfileTab();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AuthCubit>().state;
+    final user = state is Authenticated ? state.user : null;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Profile'),
+        actions: [
+          if (kDebugMode)
+            IconButton(
+              tooltip: 'Seed demo data',
+              icon: const Icon(Icons.cloud_upload_rounded),
+              onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                var message = 'Sports seeded';
+                try {
+                  await SeedData.seedSports(FirebaseFirestore.instance);
+                } on FirebaseException catch (e) {
+                  message = 'Seeding failed: ${e.code}';
+                }
+                messenger.showSnackBar(SnackBar(content: Text(message)));
+              },
+            ),
+          IconButton(
+            tooltip: 'Log out',
+            icon: const Icon(Icons.logout_rounded),
+            onPressed: () => context.read<AuthCubit>().logOut(),
+          ),
+        ],
+      ),
+      body: Center(
+        child: Text(
+          user == null ? '' : '${user.name}\n${user.role.name}',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+      ),
+    );
+  }
+}

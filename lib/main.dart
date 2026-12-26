@@ -5,9 +5,9 @@ import 'core/di/injection.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/bloc/auth_cubit.dart';
 import 'features/auth/presentation/bloc/auth_state.dart';
-import 'features/auth/presentation/pages/home_placeholder_page.dart';
 import 'features/auth/presentation/pages/login_page.dart';
 import 'features/auth/presentation/pages/splash_page.dart';
+import 'features/home/presentation/pages/home_shell.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -47,7 +47,7 @@ class AuthGate extends StatelessWidget {
       buildWhen: (prev, curr) => curr is! AuthError,
       builder: (context, state) {
         return switch (state) {
-          Authenticated() => const HomePlaceholderPage(),
+          Authenticated() => const HomeShell(),
           Unauthenticated() || AuthLoading() => const LoginPage(),
           AuthInitial() || AuthError() => const SplashPage(),
         };
