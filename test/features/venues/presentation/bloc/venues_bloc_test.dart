@@ -1,18 +1,16 @@
-import 'dart:async';
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:khelo/core/error/failures.dart';
 import 'package:khelo/features/venues/domain/entities/venue.dart';
-import 'package:khelo/features/venues/domain/repositories/venue_repository.dart';
+import 'package:khelo/features/venues/domain/entities/venue_filter.dart';
 import 'package:khelo/features/venues/domain/usecases/watch_venues.dart';
 import 'package:khelo/features/venues/presentation/bloc/venues_bloc.dart';
 import 'package:khelo/features/venues/presentation/bloc/venues_event.dart';
 import 'package:khelo/features/venues/presentation/bloc/venues_state.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockVenueRepository extends Mock implements VenueRepository {}
+class MockWatchVenues extends Mock implements WatchVenues {}
 
 Venue venue(String id, String name, String area) => Venue(
       id: id,
@@ -26,103 +24,115 @@ Venue venue(String id, String name, String area) => Venue(
       openHour: 8,
       closeHour: 24,
       isActive: true,
-      ratingAvg: 4,
+      ratingAvg: 4.5,
       minPricePerHour: 3000,
     );
 
 void main() {
-  late MockVenueRepository repository;
-  late StreamController<Either<Failure, List<Venue>>> allSports;
-  late StreamController<Either<Failure, List<Venue>>> padel;
+  late MockWatchVenues watchVenues;
 
   final venues = [
-    venue('1', 'Arena One', 'Clifton'),
-    venue('2', 'Goal Zone', 'DHA'),
+    venue('1', 'Goal Arena', 'DHA'),
+    venue('2', 'Padel Hub', 'Clifton'),
   ];
+  const areas = ['Clifton', 'DHA'];
 
-  setUp(() {
-    repository = MockVenueRepository();
-    allSports = StreamController();
-    padel = StreamController();
-    when(() => repository.watchVenues(sportId: null))
-        .thenAnswer((_) => allSports.stream);
-    when(() => repository.watchVenues(sportId: 'padel'))
-        .thenAnswer((_) => padel.stream);
+  setUpAll(() {
+    registerFallbackValue(const WatchVenuesParams(VenueFilter()));
   });
 
-  VenuesBloc build() => VenuesBloc(watchVenues: WatchVenues(repository));
+  setUp(() {
+    watchVenues = MockWatchVenues();
+  });
 
-  Future<void> tick([int ms = 0]) =>
-      Future<void>.delayed(Duration(milliseconds: ms));
+  VenuesBloc build() => VenuesBloc(watchVenues: watchVenues);
 
-  Future<void> subscribeWith(
-    VenuesBloc bloc,
-    Either<Failure, List<Venue>> result,
-  ) async {
-    bloc.add(const VenuesSubscribed());
-    await tick();
-    allSports.add(result);
-    await tick();
-  }
+  // Every subscription first emits VenuesLoading (Bloc lets the first emit
+  // through even when it equals the initial state), then the result.
 
   blocTest<VenuesBloc, VenuesState>(
-    'emits loading then loaded',
-    build: build,
-    act: (bloc) => subscribeWith(bloc, Right(venues)),
-    expect: () => [isA<VenuesLoading>(), isA<VenuesLoaded>()],
-  );
-
-  blocTest<VenuesBloc, VenuesState>(
-    'emits empty when there are no venues',
-    build: build,
-    act: (bloc) => subscribeWith(bloc, const Right([])),
-    expect: () => [isA<VenuesLoading>(), isA<VenuesEmpty>()],
-  );
-
-  blocTest<VenuesBloc, VenuesState>(
-    'emits error with the failure message',
-    build: build,
-    act: (bloc) => subscribeWith(bloc, const Left(NetworkFailure())),
+    'emits [Loading, Loaded] when the stream delivers venues',
+    build: () {
+      when(() => watchVenues(any())).thenAnswer(
+        (_) => Stream.value(Right<Failure, List<Venue>>(venues)),
+      );
+      return build();
+    },
+    act: (bloc) => bloc.add(const VenuesSubscribed()),
     expect: () => [
-      isA<VenuesLoading>(),
-      isA<VenuesError>()
-          .having((s) => s.message, 'message', 'No internet connection.'),
+      const VenuesLoading(VenueFilter()),
+      VenuesLoaded(const VenueFilter(), venues: venues, areas: areas),
     ],
   );
 
   blocTest<VenuesBloc, VenuesState>(
-    'debounces search and filters without re-querying',
-    build: build,
-    act: (bloc) async {
-      await subscribeWith(bloc, Right(venues));
-      bloc
-        ..add(const SearchChanged('d'))
-        ..add(const SearchChanged('dh'))
-        ..add(const SearchChanged('dha'));
-      await tick(400);
+    'emits [Loading, Error] when the repository returns a failure',
+    build: () {
+      when(() => watchVenues(any())).thenAnswer(
+        (_) => Stream.value(
+            const Left<Failure, List<Venue>>(ServerFailure('boom'))),
+      );
+      return build();
     },
-    skip: 2,
+    act: (bloc) => bloc.add(const VenuesSubscribed()),
     expect: () => [
-      isA<VenuesLoaded>()
-          .having((s) => s.venues.single.name, 'name', 'Goal Zone'),
+      const VenuesLoading(VenueFilter()),
+      const VenuesError(VenueFilter(), 'boom'),
     ],
-    verify: (_) {
-      verify(() => repository.watchVenues(sportId: null)).called(1);
-    },
   );
 
   blocTest<VenuesBloc, VenuesState>(
-    'changing sport cancels the old subscription',
-    build: build,
+    'emits [Loading, Error] instead of hanging when creating the stream throws',
+    build: () {
+      when(() => watchVenues(any())).thenThrow(Exception('type error'));
+      return build();
+    },
+    act: (bloc) => bloc.add(const VenuesSubscribed()),
+    expect: () => [
+      const VenuesLoading(VenueFilter()),
+      const VenuesError(VenueFilter(), 'Could not load venues.'),
+    ],
+  );
+
+  blocTest<VenuesBloc, VenuesState>(
+    'search with no match ends in VenuesEmpty',
+    build: () {
+      when(() => watchVenues(any())).thenAnswer(
+        (_) => Stream.value(Right<Failure, List<Venue>>(venues)),
+      );
+      return build();
+    },
     act: (bloc) async {
-      await subscribeWith(bloc, Right(venues));
+      bloc.add(const VenuesSubscribed());
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      bloc.add(const SearchChanged('zzz'));
+    },
+    wait: const Duration(milliseconds: 500), // outlasts the 300 ms debounce
+    expect: () => [
+      const VenuesLoading(VenueFilter()),
+      VenuesLoaded(const VenueFilter(), venues: venues, areas: areas),
+      const VenuesEmpty(VenueFilter(query: 'zzz'), areas: areas),
+    ],
+  );
+
+  blocTest<VenuesBloc, VenuesState>(
+    'changing the sport filter re-queries with that sport',
+    build: () {
+      when(() => watchVenues(any())).thenAnswer(
+        (_) => Stream.value(Right<Failure, List<Venue>>(venues)),
+      );
+      return build();
+    },
+    act: (bloc) async {
+      bloc.add(const VenuesSubscribed());
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       bloc.add(const SportFilterChanged('padel'));
-      await tick();
-      padel.add(const Right([]));
-      await tick();
     },
-    skip: 2,
-    expect: () => [isA<VenuesLoading>(), isA<VenuesEmpty>()],
-    verify: (_) => expect(allSports.hasListener, isFalse),
+    wait: const Duration(milliseconds: 100),
+    verify: (_) {
+      verify(() => watchVenues(
+            const WatchVenuesParams(VenueFilter(sportId: 'padel')),
+          )).called(1);
+    },
   );
 }
