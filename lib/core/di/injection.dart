@@ -46,6 +46,8 @@ import '../../features/venues/domain/usecases/set_venue_active.dart';
 import '../../features/venues/domain/usecases/watch_all_units.dart';
 import '../../features/venues/domain/usecases/watch_owner_venues.dart';
 
+import '../../features/venues/presentation/bloc/my_venues_cubit.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -103,8 +105,20 @@ void _initVenues() {
   sl.registerLazySingleton(() => GetVenueById(sl()));
   sl.registerLazySingleton(() => WatchUnits(sl()));
   sl.registerFactory(() => VenuesBloc(watchVenues: sl()));
+
+  sl.registerLazySingleton(() => WatchOwnerVenues(sl()));
+  sl.registerLazySingleton(() => WatchAllUnits(sl()));
+  sl.registerLazySingleton(() => SaveVenue(sl()));
+  sl.registerLazySingleton(() => SaveUnit(sl()));
+  sl.registerLazySingleton(() => SetVenueActive(sl()));
+  sl.registerLazySingleton(() => SetUnitActive(sl()));
+  
   sl.registerFactory(
     () => VenueDetailCubit(getVenueById: sl(), watchUnits: sl()),
+  );
+
+    sl.registerFactory(
+    () => MyVenuesCubit(watchOwnerVenues: sl(), setVenueActive: sl()),
   );
 }
 
@@ -127,10 +141,5 @@ void _initBookings() {
     () => MyBookingsCubit(watchMyBookings: sl(), cancelBooking: sl()),
   );
 
-  sl.registerLazySingleton(() => WatchOwnerVenues(sl()));
-  sl.registerLazySingleton(() => WatchAllUnits(sl()));
-  sl.registerLazySingleton(() => SaveVenue(sl()));
-  sl.registerLazySingleton(() => SaveUnit(sl()));
-  sl.registerLazySingleton(() => SetVenueActive(sl()));
-  sl.registerLazySingleton(() => SetUnitActive(sl()));
+  
 }

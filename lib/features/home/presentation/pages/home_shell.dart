@@ -12,6 +12,10 @@ import '../../../venues/presentation/bloc/venues_bloc.dart';
 import '../../../venues/presentation/bloc/venues_event.dart';
 import '../../../venues/presentation/pages/venues_page.dart';
 
+
+import '../../../venues/presentation/bloc/my_venues_cubit.dart';
+import '../../../venues/presentation/pages/my_venues_page.dart';
+
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -24,42 +28,52 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthCubit>().state;
+    final user = auth is Authenticated ? auth.user : null;
+    final ownerId = user != null && user.isOwner ? user.id : null;
+
     return MultiBlocProvider(
       providers: [
         BlocProvider(
           create: (_) => sl<VenuesBloc>()..add(const VenuesSubscribed()),
         ),
         BlocProvider(create: (_) => sl<SportsCubit>()..load()),
+        if (ownerId != null)
+          BlocProvider(create: (_) => sl<MyVenuesCubit>()..load(ownerId)),
       ],
       child: Scaffold(
         body: IndexedStack(
           index: _index,
-          children: const [
-            VenuesPage(),
-            EmptyView(
+          children: [
+            const VenuesPage(),
+            const EmptyView(
               icon: Icons.groups_rounded,
               title: 'Teams',
               message: 'Team finder is coming soon.',
             ),
-            EmptyView(
+            const EmptyView(
               icon: Icons.person_search_rounded,
               title: 'Players',
               message: 'Player finder is coming soon.',
             ),
-            _ProfileTab(),
+            if (ownerId != null) MyVenuesPage(ownerId: ownerId),
+            const _ProfileTab(),
           ],
         ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: const [
-            NavigationDestination(
+          destinations: [
+            const NavigationDestination(
                 icon: Icon(Icons.stadium_rounded), label: 'Venues'),
-            NavigationDestination(
+            const NavigationDestination(
                 icon: Icon(Icons.groups_rounded), label: 'Teams'),
-            NavigationDestination(
+            const NavigationDestination(
                 icon: Icon(Icons.person_search_rounded), label: 'Players'),
-            NavigationDestination(
+            if (ownerId != null)
+              const NavigationDestination(
+                  icon: Icon(Icons.storefront_rounded), label: 'My venues'),
+            const NavigationDestination(
                 icon: Icon(Icons.person_rounded), label: 'Profile'),
           ],
         ),
