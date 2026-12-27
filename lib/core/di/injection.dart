@@ -26,6 +26,14 @@ import '../../features/venues/presentation/bloc/venues_bloc.dart';
 import '../../features/sports/presentation/bloc/sports_cubit.dart';
 import '../../features/venues/presentation/bloc/venue_detail_cubit.dart';
 
+import '../../features/bookings/data/datasources/booking_remote_data_source.dart';
+import '../../features/bookings/data/repositories/booking_repository_impl.dart';
+import '../../features/bookings/domain/repositories/booking_repository.dart';
+import '../../features/bookings/domain/usecases/book_slot.dart';
+import '../../features/bookings/domain/usecases/cancel_booking.dart';
+import '../../features/bookings/domain/usecases/watch_my_bookings.dart';
+import '../../features/bookings/domain/usecases/watch_slots_for_day.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -36,6 +44,7 @@ Future<void> initDependencies() async {
   _initAuth();
   _initSports();
   _initVenues();
+  _initBookings();
 }
 
 void _initAuth() {
@@ -85,4 +94,17 @@ void _initVenues() {
   sl.registerFactory(
     () => VenueDetailCubit(getVenueById: sl(), watchUnits: sl()),
   );
+}
+
+void _initBookings() {
+  sl.registerLazySingleton<BookingRemoteDataSource>(
+    () => BookingRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<BookingRepository>(
+    () => BookingRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton(() => BookSlot(sl()));
+  sl.registerLazySingleton(() => CancelBooking(sl()));
+  sl.registerLazySingleton(() => WatchMyBookings(sl()));
+  sl.registerLazySingleton(() => WatchSlotsForDay(sl()));
 }
