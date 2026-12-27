@@ -52,6 +52,9 @@ import '../../features/venues/presentation/bloc/venue_form_cubit.dart';
 
 import '../../features/venues/presentation/bloc/units_cubit.dart';
 
+import '../../features/bookings/domain/usecases/watch_venue_bookings.dart';
+import '../../features/bookings/domain/usecases/cancel_venue_booking.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -152,5 +155,7 @@ void _initBookings() {
     () => MyBookingsCubit(watchMyBookings: sl(), cancelBooking: sl()),
   );
 
+    sl.registerLazySingleton(() => WatchVenueBookings(sl()));
+  sl.registerLazySingleton(() => CancelVenueBooking(sl()));
   
 }

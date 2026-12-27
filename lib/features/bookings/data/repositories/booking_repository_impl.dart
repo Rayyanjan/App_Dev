@@ -89,4 +89,21 @@ class BookingRepositoryImpl implements BookingRepository {
       );
     }
   }
+
+
+    @override
+  Stream<Either<Failure, List<Booking>>> watchVenueBookings(String venueId) =>
+      _guardStream<List<Booking>>(
+        remote
+            .watchVenueBookings(venueId)
+            .map<List<Booking>>((l) => List<Booking>.of(l)),
+      );
+
+  @override
+  Future<Either<Failure, Unit>> cancelAsOwner(String bookingId) =>
+      _guard<Unit>(() async {
+        await remote.cancelAsOwner(bookingId);
+        return unit;
+      });
+      
 }

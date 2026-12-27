@@ -28,4 +28,7 @@ abstract class BookingRepository {
     required String bookingId,
     required String userId,
   });
+
+  Stream<Either<Failure, List<Booking>>> watchVenueBookings(String venueId);
+  Future<Either<Failure, Unit>> cancelAsOwner(String bookingId);
 }

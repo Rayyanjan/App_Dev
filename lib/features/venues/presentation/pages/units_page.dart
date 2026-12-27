@@ -6,6 +6,8 @@ import '../../domain/entities/venue.dart';
 import '../../domain/entities/venue_unit.dart';
 import '../bloc/units_cubit.dart';
 
+import '../../../bookings/presentation/pages/venue_bookings_page.dart';
+
 class UnitsPage extends StatelessWidget {
   final Venue venue;
   final List<Sport> sports;
@@ -28,7 +30,21 @@ class UnitsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('${venue.name} courts')),
+            appBar: AppBar(
+        title: Text('${venue.name} courts'),
+        actions: [
+          IconButton(
+            tooltip: 'Bookings',
+            icon: const Icon(Icons.event_note_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => VenueBookingsPage(
+                    venueId: venue.id, ownerId: venue.ownerId),
+              ),
+            ),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(context),
         icon: const Icon(Icons.add),

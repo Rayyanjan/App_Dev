@@ -15,6 +15,8 @@ abstract class BookingRemoteDataSource {
     required String bookingId,
     required String userId,
   });
+  Stream<List<BookingModel>> watchVenueBookings(String venueId);
+  Future<void> cancelAsOwner(String bookingId);
 }
 
 class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
@@ -130,6 +132,25 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
         return const NetworkException();
       default:
         return ServerException(e.message ?? 'Booking failed.');
+    }
+  }
+
+    @override
+  Stream<List<BookingModel>> watchVenueBookings(String venueId) => _bookings
+      .where('venueId', isEqualTo: venueId)
+      .snapshots()
+      .map((snap) => snap.docs.map(BookingModel.fromFirestore).toList());
+
+  // The security rules check that the caller owns the venue.
+  @override
+  Future<void> cancelAsOwner(String bookingId) async {
+    try {
+      await _bookings.doc(bookingId).update({
+        'status': 'cancelled',
+        'cancelledAt': FieldValue.serverTimestamp(),
+      });
+    } on FirebaseException catch (e) {
+      throw _mapError(e);
     }
   }
 }
