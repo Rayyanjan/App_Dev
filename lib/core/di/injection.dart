@@ -50,6 +50,8 @@ import '../../features/venues/presentation/bloc/my_venues_cubit.dart';
 
 import '../../features/venues/presentation/bloc/venue_form_cubit.dart';
 
+import '../../features/venues/presentation/bloc/units_cubit.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -124,6 +126,11 @@ void _initVenues() {
   );
 
     sl.registerFactory(() => VenueFormCubit(saveVenue: sl()));
+
+      sl.registerFactory(
+    () => UnitsCubit(
+        watchAllUnits: sl(), saveUnit: sl(), setUnitActive: sl()),
+  );
 }
 
 void _initBookings() {

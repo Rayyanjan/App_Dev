@@ -77,7 +77,12 @@ class VenueCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  Text('From Rs $price per hour', style: text.titleMedium),
+                                   Text(
+                    venue.minPricePerHour > 0
+                        ? 'From Rs $price per hour'
+                        : 'No courts yet',
+                    style: text.titleMedium,
+                  ),
                 ],
               ),
             ),

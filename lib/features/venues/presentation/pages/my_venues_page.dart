@@ -9,6 +9,9 @@ import '../../domain/entities/venue.dart';
 import '../bloc/venue_form_cubit.dart';
 import 'venue_form_page.dart';
 
+import '../bloc/units_cubit.dart';
+import 'units_page.dart';
+
 class MyVenuesPage extends StatelessWidget {
   final String ownerId;
   const MyVenuesPage({super.key, required this.ownerId});
@@ -23,6 +26,18 @@ class MyVenuesPage extends StatelessWidget {
             BlocProvider(create: (_) => sl<VenueFormCubit>()),
           ],
           child: VenueFormPage(ownerId: ownerId, venue: venue),
+        ),
+      ),
+    );
+  }
+
+    void _openUnits(BuildContext context, Venue venue) {
+    final sports = context.read<SportsCubit>().state;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => BlocProvider(
+          create: (_) => sl<UnitsCubit>()..load(venue.id),
+          child: UnitsPage(venue: venue, sports: sports),
         ),
       ),
     );
@@ -68,10 +83,21 @@ class MyVenuesPage extends StatelessWidget {
                     subtitle: Text(
                       '${venue.area} • ${venue.isActive ? 'Active' : 'Inactive'}',
                     ),
-                    trailing: Switch(
-                      value: venue.isActive,
-                      onChanged: (value) =>
-                          context.read<MyVenuesCubit>().toggle(venue, value),
+                                        trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: 'Courts',
+                          icon: const Icon(Icons.grid_view_rounded),
+                          onPressed: () => _openUnits(context, venue),
+                        ),
+                        Switch(
+                          value: venue.isActive,
+                          onChanged: (value) => context
+                              .read<MyVenuesCubit>()
+                              .toggle(venue, value),
+                        ),
+                      ],
                     ),
                   ),
                 );
