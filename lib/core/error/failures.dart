@@ -36,3 +36,7 @@ class SlotTakenFailure extends Failure {
 class OverlappingBookingFailure extends Failure {
   const OverlappingBookingFailure([super.message = 'You already have a booking at this time.']);
 }
+
+class ValidationFailure extends Failure {
+  const ValidationFailure(super.message);
+}
