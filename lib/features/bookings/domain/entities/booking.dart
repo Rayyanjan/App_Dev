@@ -40,6 +40,15 @@ class Booking extends Equatable {
   int get endMinutes => SlotTime.minutes(endTime);
   bool get isConfirmed => status == BookingStatus.confirmed;
 
+  
+  DateTime get startsAt => DateTime(
+        int.parse(date.substring(0, 4)),
+        int.parse(date.substring(4, 6)),
+        int.parse(date.substring(6, 8)),
+        startMinutes ~/ 60,
+        startMinutes % 60,
+      );
+
   /// True when this booking's time range intersects [start, end).
   bool overlaps(int start, int end) => startMinutes < end && start < endMinutes;
 

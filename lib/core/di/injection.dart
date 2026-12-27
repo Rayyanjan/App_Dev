@@ -34,6 +34,9 @@ import '../../features/bookings/domain/usecases/cancel_booking.dart';
 import '../../features/bookings/domain/usecases/watch_my_bookings.dart';
 import '../../features/bookings/domain/usecases/watch_slots_for_day.dart';
 
+import '../../features/bookings/presentation/bloc/booking_cubit.dart';
+import '../../features/bookings/presentation/bloc/slots_cubit.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -107,4 +110,7 @@ void _initBookings() {
   sl.registerLazySingleton(() => CancelBooking(sl()));
   sl.registerLazySingleton(() => WatchMyBookings(sl()));
   sl.registerLazySingleton(() => WatchSlotsForDay(sl()));
+
+  sl.registerFactory(() => SlotsCubit(watchSlotsForDay: sl()));
+  sl.registerFactory(() => BookingCubit(bookSlot: sl()));
 }
