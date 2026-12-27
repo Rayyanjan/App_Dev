@@ -3,14 +3,40 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../bloc/my_venues_cubit.dart';
 
+import '../../../../core/di/injection.dart';
+import '../../../sports/presentation/bloc/sports_cubit.dart';
+import '../../domain/entities/venue.dart';
+import '../bloc/venue_form_cubit.dart';
+import 'venue_form_page.dart';
+
 class MyVenuesPage extends StatelessWidget {
   final String ownerId;
   const MyVenuesPage({super.key, required this.ownerId});
+
+    void _openForm(BuildContext context, [Venue? venue]) {
+    final sports = context.read<SportsCubit>();
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: sports),
+            BlocProvider(create: (_) => sl<VenueFormCubit>()),
+          ],
+          child: VenueFormPage(ownerId: ownerId, venue: venue),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('My venues')),
+            floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _openForm(context),
+        icon: const Icon(Icons.add),
+        label: const Text('Add venue'),
+      ),
       body: BlocConsumer<MyVenuesCubit, MyVenuesState>(
         listener: (context, state) {
           if (state is MyVenuesLoaded && state.actionError != null) {
@@ -36,14 +62,17 @@ class MyVenuesPage extends StatelessWidget {
               itemBuilder: (context, i) {
                 final venue = venues[i];
                 return Card(
-                  child: SwitchListTile(
+                                    child: ListTile(
+                    onTap: () => _openForm(context, venue),
                     title: Text(venue.name),
                     subtitle: Text(
                       '${venue.area} • ${venue.isActive ? 'Active' : 'Inactive'}',
                     ),
-                    value: venue.isActive,
-                    onChanged: (value) =>
-                        context.read<MyVenuesCubit>().toggle(venue, value),
+                    trailing: Switch(
+                      value: venue.isActive,
+                      onChanged: (value) =>
+                          context.read<MyVenuesCubit>().toggle(venue, value),
+                    ),
                   ),
                 );
               },
