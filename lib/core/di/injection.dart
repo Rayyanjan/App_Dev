@@ -37,6 +37,8 @@ import '../../features/bookings/domain/usecases/watch_slots_for_day.dart';
 import '../../features/bookings/presentation/bloc/booking_cubit.dart';
 import '../../features/bookings/presentation/bloc/slots_cubit.dart';
 
+import '../../features/bookings/presentation/bloc/my_bookings_cubit.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -113,4 +115,8 @@ void _initBookings() {
 
   sl.registerFactory(() => SlotsCubit(watchSlotsForDay: sl()));
   sl.registerFactory(() => BookingCubit(bookSlot: sl()));
+
+    sl.registerFactory(
+    () => MyBookingsCubit(watchMyBookings: sl(), cancelBooking: sl()),
+  );
 }
