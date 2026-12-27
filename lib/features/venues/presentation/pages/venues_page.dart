@@ -10,6 +10,8 @@ import '../widgets/venue_card.dart';
 import 'venue_detail_page.dart';
 import '../widgets/venue_filter_sheet.dart';
 
+import '../../../bookings/presentation/pages/my_bookings_page.dart';
+
 class VenuesPage extends StatefulWidget {
   const VenuesPage({super.key});
 
@@ -57,7 +59,17 @@ class _VenuesPageState extends State<VenuesPage> {
     final bloc = context.read<VenuesBloc>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Venues')),
+            appBar: AppBar(
+        title: const Text('Venues'),
+        actions: [
+          IconButton(
+            tooltip: 'My bookings',
+            icon: const Icon(Icons.event_note_rounded),
+            onPressed: () =>
+                Navigator.of(context).push(MyBookingsPage.route()),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
