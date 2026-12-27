@@ -13,6 +13,16 @@ class VenueUnitModel extends VenueUnit {
     required super.isActive,
   });
 
+  factory VenueUnitModel.fromEntity(VenueUnit u) => VenueUnitModel(
+    id: u.id,
+    venueId: u.venueId,
+    name: u.name.trim(),
+    sportIds: u.sportIds,
+    surface: u.surface.trim(),
+    pricePerHour: u.pricePerHour,
+    slotMinutes: u.slotMinutes,
+    isActive: u.isActive,
+  );
   factory VenueUnitModel.fromFirestore(
     DocumentSnapshot<Map<String, dynamic>> doc,
     String venueId,
@@ -31,11 +41,11 @@ class VenueUnitModel extends VenueUnit {
   }
 
   Map<String, dynamic> toMap() => {
-        'name': name,
-        'sportIds': sportIds,
-        'surface': surface,
-        'pricePerHour': pricePerHour,
-        'slotMinutes': slotMinutes,
-        'isActive': isActive,
-      };
+    'name': name,
+    'sportIds': sportIds,
+    'surface': surface,
+    'pricePerHour': pricePerHour,
+    'slotMinutes': slotMinutes,
+    'isActive': isActive,
+  };
 }

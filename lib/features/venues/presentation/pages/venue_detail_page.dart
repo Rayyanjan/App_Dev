@@ -7,6 +7,8 @@ import '../../../../core/widgets/state_views.dart';
 import '../bloc/venue_detail_cubit.dart';
 import '../bloc/venue_detail_state.dart';
 
+import '../../../bookings/presentation/widgets/booking_section.dart';
+
 class VenueDetailPage extends StatelessWidget {
   final String venueId;
   const VenueDetailPage({super.key, required this.venueId});
@@ -153,6 +155,17 @@ class _Content extends StatelessWidget {
           Text(
             '${unit.surface}  •  Rs ${unit.pricePerHour.toStringAsFixed(0)} per hour  •  ${unit.slotMinutes} min slots',
             style: theme.textTheme.bodyMedium,
+          ),
+        ],
+                if (unit != null && state.selectedSportId != null) ...[
+          const SizedBox(height: AppSpacing.lg),
+          BookingSection(
+            key: ValueKey(
+              '${unit.id}-${unit.slotMinutes}-${state.selectedSportId}',
+            ),
+            venue: venue,
+            unit: unit,
+            sportId: state.selectedSportId!,
           ),
         ],
       ],

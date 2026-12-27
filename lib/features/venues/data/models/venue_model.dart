@@ -19,6 +19,23 @@ class VenueModel extends Venue {
     super.photoUrl,
   });
 
+    factory VenueModel.fromEntity(Venue v) => VenueModel(
+        id: v.id,
+        ownerId: v.ownerId,
+        name: v.name.trim(),
+        area: v.area.trim(),
+        address: v.address.trim(),
+        description: v.description.trim(),
+        sportIds: v.sportIds,
+        features: v.features,
+        photoUrl: v.photoUrl,
+        openHour: v.openHour,
+        closeHour: v.closeHour,
+        isActive: v.isActive,
+        ratingAvg: v.ratingAvg,
+        minPricePerHour: v.minPricePerHour,
+      );
+
   factory VenueModel.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
     final d = doc.data() ?? {};
     return VenueModel(

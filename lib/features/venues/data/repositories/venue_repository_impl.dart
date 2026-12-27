@@ -6,13 +6,16 @@ import '../../domain/entities/venue.dart';
 import '../../domain/entities/venue_unit.dart';
 import '../../domain/repositories/venue_repository.dart';
 import '../datasources/venue_remote_data_source.dart';
-import 'dart:async';
+import '../models/venue_model.dart';
+import '../models/venue_unit_model.dart';
 
 class VenueRepositoryImpl implements VenueRepository {
   final VenueRemoteDataSource remote;
   const VenueRepositoryImpl(this.remote);
 
-@override
+  // ---------------- Player side ----------------
+
+  @override
   Stream<Either<Failure, List<Venue>>> watchVenues({String? sportId}) =>
       _guardStream<List<Venue>>(
         remote
@@ -29,32 +32,90 @@ class VenueRepositoryImpl implements VenueRepository {
       );
 
   @override
-  Future<Either<Failure, Venue>> getVenueById(String id) async {
+  Future<Either<Failure, Venue>> getVenueById(String id) =>
+      _guard<Venue>(() => remote.getVenueById(id));
+
+  // ---------------- Owner side ----------------
+
+  @override
+  Stream<Either<Failure, List<Venue>>> watchOwnerVenues(String ownerId) =>
+      _guardStream<List<Venue>>(
+        remote
+            .watchOwnerVenues(ownerId)
+            .map<List<Venue>>((list) => List<Venue>.of(list)),
+      );
+
+  @override
+  Stream<Either<Failure, List<VenueUnit>>> watchAllUnits(String venueId) =>
+      _guardStream<List<VenueUnit>>(
+        remote
+            .watchAllUnits(venueId)
+            .map<List<VenueUnit>>((list) => List<VenueUnit>.of(list)),
+      );
+
+  @override
+  Future<Either<Failure, Venue>> saveVenue(Venue venue) =>
+      _guard<Venue>(() => remote.saveVenue(VenueModel.fromEntity(venue)));
+
+  @override
+  Future<Either<Failure, Unit>> setVenueActive(
+    String venueId,
+    bool isActive,
+  ) =>
+      _guard<Unit>(() async {
+        await remote.setVenueActive(venueId, isActive);
+        return unit;
+      });
+
+  @override
+  Future<Either<Failure, VenueUnit>> saveUnit(VenueUnit unit) =>
+      _guard<VenueUnit>(
+        () => remote.saveUnit(VenueUnitModel.fromEntity(unit)),
+      );
+
+  @override
+  Future<Either<Failure, Unit>> setUnitActive(
+    String venueId,
+    String unitId,
+    bool isActive,
+  ) =>
+      _guard<Unit>(() async {
+        await remote.setUnitActive(venueId, unitId, isActive);
+        return unit;
+      });
+
+  // ---------------- Helpers ----------------
+
+  /// Converts data-layer exceptions into domain Failures.
+  Future<Either<Failure, T>> _guard<T>(Future<T> Function() action) async {
     try {
-      return Right(await remote.getVenueById(id));
+      return Right(await action());
     } on NotFoundException {
       return const Left(NotFoundFailure('Venue not found.'));
+    } on PermissionException {
+      return const Left(PermissionFailure());
+    } on NetworkException {
+      return const Left(NetworkFailure());
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     }
   }
 
-   /// Wraps each value in Right and turns any stream error into a Left,
-  /// so no raw exception reaches the UI.
-  Stream<Either<Failure, T>> _guardStream<T>(Stream<T> source) =>
-      source.transform(
-        StreamTransformer<T, Either<Failure, T>>.fromHandlers(
-          handleData: (value, sink) => sink.add(Right<Failure, T>(value)),
-          handleError: (error, stackTrace, sink) =>
-              sink.add(Left<Failure, T>(_toFailure(error))),
-        ),
+  /// Wraps each emitted value in Right, and turns a stream error into a Left
+  /// instead of letting a FirebaseException reach the UI.
+  Stream<Either<Failure, T>> _guardStream<T>(Stream<T> source) async* {
+    try {
+      await for (final value in source) {
+        yield Right<Failure, T>(value);
+      }
+    } on FirebaseException catch (e) {
+      yield Left<Failure, T>(
+        e.code == 'permission-denied'
+            ? const PermissionFailure()
+            : e.code == 'unavailable'
+                ? const NetworkFailure()
+                : ServerFailure(e.message ?? 'Could not load data.'),
       );
-
-  Failure _toFailure(Object error) {
-    if (error is FirebaseException) {
-      if (error.code == 'permission-denied') return const PermissionFailure();
-      if (error.code == 'unavailable') return const NetworkFailure();
     }
-    return const ServerFailure('Could not load data.');
   }
 }
