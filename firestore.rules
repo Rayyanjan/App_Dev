@@ -11,23 +11,67 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Sports are config data: read-only from the app.
     match /sports/{sportId} {
       allow read: if request.auth != null;
       allow write: if false;
     }
 
+    // Venues: only the owner can create, edit or delete their venues.
     match /venues/{venueId} {
       allow read: if request.auth != null;
       allow create: if request.auth != null
-                    && request.resource.data.ownerId == request.auth.uid;
+        && request.resource.data.ownerId == request.auth.uid;
       allow update, delete: if request.auth != null
-                    && resource.data.ownerId == request.auth.uid;
+        && resource.data.ownerId == request.auth.uid;
 
+      // Units: only the owner of the parent venue can write.
       match /units/{unitId} {
         allow read: if request.auth != null;
         allow write: if request.auth != null
-          && get(/databases/$(database)/documents/venues/$(venueId)).data.ownerId              == request.auth.uid;
+          && get(/databases/$(database)/documents/venues/$(venueId)).data.ownerId
+             == request.auth.uid;
       }
+    }
+
+    // Bookings
+    match /bookings/{bookingId} {
+      // Everyone signed in must read bookings to draw the slot grid.
+      allow read: if request.auth != null;
+
+      // Create: only as yourself, confirmed, and only at the ID the slot
+      // maps to, so nobody can invent a second document for the same slot.
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'confirmed'
+        && bookingId == request.resource.data.venueId + '_'
+             + request.resource.data.unitId + '_'
+             + request.resource.data.date + '_'
+             + request.resource.data.startTime;
+
+      allow update: if request.auth != null && (
+        // Re-booking a slot that was cancelled earlier. The fields that
+        // form the document ID must stay the same.
+        (resource.data.status == 'cancelled'
+          && request.resource.data.status == 'confirmed'
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.venueId == resource.data.venueId
+          && request.resource.data.unitId == resource.data.unitId
+          && request.resource.data.date == resource.data.date
+          && request.resource.data.startTime == resource.data.startTime)
+        ||
+        // Cancelling: the booker, or the owner of that venue. Only the
+        // status (and cancelledAt) may change.
+        (resource.data.status == 'confirmed'
+          && request.resource.data.status == 'cancelled'
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'cancelledAt'])
+          && (resource.data.userId == request.auth.uid
+              || get(/databases/$(database)/documents/venues/$(resource.data.venueId)).data.ownerId
+                   == request.auth.uid))
+      );
+
+      allow delete: if false;
     }
 
     // Temporary: signed-in users can read other collections, writes
