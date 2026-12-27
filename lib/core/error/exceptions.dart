@@ -19,3 +19,7 @@ class NetworkException implements Exception {
 class NotFoundException implements Exception {
   const NotFoundException();
 }
+
+class PermissionException implements Exception {
+  const PermissionException();
+}
