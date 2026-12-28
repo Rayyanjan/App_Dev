@@ -24,3 +24,16 @@ class AppColors {
   static const pickleball = Color(0xFF8E5BD6);
   static const cricket = Color(0xFFC9473F);
 }
+
+
+/// Colours that change with the theme. Light values are the originals.
+extension ThemedColors on BuildContext {
+  bool get _dark => Theme.of(this).brightness == Brightness.dark;
+  Color get textPrimary =>
+      _dark ? const Color(0xFFE6ECE8) : AppColors.textPrimary;
+  Color get textSecondary =>
+      _dark ? const Color(0xFFA3B0A9) : AppColors.textSecondary;
+  Color get surfaceColor =>
+      _dark ? const Color(0xFF18211C) : AppColors.surface;
+  Color get borderColor => _dark ? const Color(0xFF2E3A33) : AppColors.border;
+}

@@ -28,6 +28,8 @@ class KheloApp extends StatelessWidget {
         title: 'Khelo',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ThemeMode.system,
         home: const AuthGate(),
       ),
     );

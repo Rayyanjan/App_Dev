@@ -87,8 +87,8 @@ class _Content extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         Row(
           children: [
-            const Icon(Icons.place_outlined,
-                size: 16, color: AppColors.textSecondary),
+            Icon(Icons.place_outlined,
+                size: 16, color: context.textSecondary),
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: Text(

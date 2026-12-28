@@ -71,7 +71,7 @@ class VenueCard extends StatelessWidget {
                           child: Text(
                             sportNames[id] ?? id,
                             style: text.labelSmall
-                                ?.copyWith(color: AppColors.textPrimary),
+                                ?.copyWith(color: context.textPrimary),
                           ),
                         ),
                     ],

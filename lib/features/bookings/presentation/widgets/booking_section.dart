@@ -229,14 +229,14 @@ class _DateTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final fg = selected ? Colors.white : AppColors.textPrimary;
+    final fg = selected ? Colors.white : context.textPrimary;
 
     return Material(
       color: selected ? AppColors.primary : AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
         side: BorderSide(
-          color: selected ? Colors.transparent : AppColors.border,
+          color: selected ? Colors.transparent : context.borderColor,
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -275,12 +275,12 @@ class _SlotTile extends StatelessWidget {
     final (Color bg, Color fg, Color border) = switch (slot.status) {
       SlotStatus.available => (
           AppColors.slotAvailable.withValues(alpha: 0.12),
-          AppColors.textPrimary,
+          context.textPrimary,
           AppColors.slotAvailable,
         ),
       SlotStatus.booked => (
           AppColors.slotBooked.withValues(alpha: 0.25),
-          AppColors.textSecondary,
+          context.textSecondary,
           Colors.transparent,
         ),
       SlotStatus.mine => (
@@ -289,8 +289,8 @@ class _SlotTile extends StatelessWidget {
           AppColors.slotMine,
         ),
       SlotStatus.past => (
-          AppColors.border.withValues(alpha: 0.5),
-          AppColors.textSecondary.withValues(alpha: 0.6),
+          context.borderColor.withValues(alpha: 0.5),
+          context.textSecondary.withValues(alpha: 0.6),
           Colors.transparent,
         ),
     };
