@@ -9,6 +9,8 @@ import '../bloc/venue_detail_state.dart';
 
 import '../../../bookings/presentation/widgets/booking_section.dart';
 
+import '../../../../core/utils/text_format.dart';
+
 class VenueDetailPage extends StatelessWidget {
   final String venueId;
   const VenueDetailPage({super.key, required this.venueId});
@@ -90,7 +92,7 @@ class _Content extends StatelessWidget {
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: Text(
-                venue.address.isEmpty ? venue.area : '${venue.area}, ${venue.address}',
+                venueLocation(venue.area, venue.address),
                 style: theme.textTheme.bodyMedium,
               ),
             ),

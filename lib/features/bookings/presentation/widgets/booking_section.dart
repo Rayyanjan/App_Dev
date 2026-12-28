@@ -117,32 +117,46 @@ class _BookingSectionState extends State<BookingSection> {
     }
   }
 
-  Widget _slotArea(SlotsState state) {
+    Widget _slotArea(SlotsState state) {
     return switch (state) {
       SlotsLoading() => const SizedBox(height: 120, child: LoadingView()),
       SlotsError(:final message) =>
         ErrorView(message: message, onRetry: _loadSlots),
-      SlotsLoaded(:final slots) => slots.isEmpty
-          ? Text(
-              'No slots on this day.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            )
-          : GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                mainAxisSpacing: AppSpacing.sm,
-                crossAxisSpacing: AppSpacing.sm,
-                childAspectRatio: 2.2,
-              ),
-              itemCount: slots.length,
-              itemBuilder: (_, i) => _SlotTile(
-                slot: slots[i],
-                onTap: slots[i].isBookable ? () => _confirm(slots[i]) : null,
-              ),
-            ),
+      SlotsLoaded(:final slots) => _slotGrid(slots),
     };
+  }
+
+  Widget _slotGrid(List<TimeSlot> all) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final nowMinutes = now.hour * 60 + now.minute;
+    // Hide anything that has already started, booked or not.
+    final slots = all
+        .where((s) =>
+            s.status != SlotStatus.past &&
+            !(_date == today && s.startMinutes <= nowMinutes))
+        .toList();
+
+    return slots.isEmpty
+        ? Text(
+            'No more slots on this day.',
+            style: Theme.of(context).textTheme.bodyMedium,
+          )
+        : GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              mainAxisSpacing: AppSpacing.sm,
+              crossAxisSpacing: AppSpacing.sm,
+              childAspectRatio: 2.2,
+            ),
+            itemCount: slots.length,
+            itemBuilder: (_, i) => _SlotTile(
+              slot: slots[i],
+              onTap: slots[i].isBookable ? () => _confirm(slots[i]) : null,
+            ),
+          );
   }
 
   @override
