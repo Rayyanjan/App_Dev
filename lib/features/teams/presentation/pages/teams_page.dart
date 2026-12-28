@@ -13,6 +13,8 @@ import 'applications_page.dart';
 import '../../../../core/utils/areas.dart';
 import '../../../../core/utils/text_format.dart';
 
+import '../../../../core/widgets/sport_avatar.dart';
+
 void _snack(ScaffoldMessengerState messenger, String? error, String success) =>
     messenger.showSnackBar(SnackBar(content: Text(error ?? success)));
 
@@ -137,9 +139,9 @@ class TeamsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<TeamsCubit>().state;
-        final sportNames = {
-      for (final s in context.watch<SportsCubit>().state) s.id: s.name,
-    };
+            final sports = context.watch<SportsCubit>().state;
+    final sportNames = {for (final s in sports) s.id: s.name};
+    final sportIcons = {for (final s in sports) s.id: s.iconName};
     final listings = state.listings;
     final teams = state.myTeams;
 
@@ -194,11 +196,15 @@ class TeamsPage extends StatelessWidget {
               return ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                 children: [
-                  for (final l in listings)
+                                    for (final l in listings)
                     Card(
                       child: ListTile(
+                        leading: SportAvatar(
+                          sportId: l.sportId,
+                          iconName: sportIcons[l.sportId],
+                        ),
                         title: Text('${l.teamName}: ${l.role}'),
-                                                subtitle: Text(
+                        subtitle: Text(
                             '${sportNames[l.sportId] ?? l.sportId} • ${l.openSpots} open'),
                         trailing: l.captainId == userId
                             ? const Text('Yours')
@@ -229,12 +235,16 @@ class TeamsPage extends StatelessWidget {
               return ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                 children: [
-                  for (final t in teams)
+                                    for (final t in teams)
                     Card(
                       child: ListTile(
+                        leading: SportAvatar(
+                          sportId: t.sportId,
+                          iconName: sportIcons[t.sportId],
+                        ),
                         title: Text(t.name),
                         subtitle: Text(
-                            '${t.area} • ${t.memberIds.length} member(s)'),
+                            '${sportNames[t.sportId] ?? t.sportId} • ${t.area} • ${t.memberIds.length} member(s)'),
                         trailing: TextButton(
                           onPressed: () => _newListing(context, t),
                           child: const Text('Post listing'),
