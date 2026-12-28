@@ -30,7 +30,15 @@ class PlayerRepositoryImpl implements PlayerRepository {
 
   @override
   Stream<Either<Failure, List<Invite>>> watchMyInvites(String userId) =>
-      _stream(_invites.where('userId', isEqualTo: userId).snapshots().map(
+      _watchInvites('userId', userId);
+
+  @override
+  Stream<Either<Failure, List<Invite>>> watchSentInvites(String captainId) =>
+      _watchInvites('captainId', captainId);
+
+  Stream<Either<Failure, List<Invite>>> _watchInvites(
+          String field, String id) =>
+      _stream(_invites.where(field, isEqualTo: id).snapshots().map(
           (s) => s.docs.map((doc) {
                 final d = doc.data();
                 return Invite(
@@ -42,7 +50,6 @@ class PlayerRepositoryImpl implements PlayerRepository {
                   status: d['status'] as String,
                 );
               }).toList()));
-
   @override
   Future<Either<Failure, Unit>> saveProfile(FreeAgent a) =>
       _guard(() => _agents.doc(a.id).set({

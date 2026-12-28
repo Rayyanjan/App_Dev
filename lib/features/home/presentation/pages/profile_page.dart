@@ -1,13 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/theme/theme_cubit.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 
-
-import '../../../../core/theme/theme_cubit.dart';
-
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
+
+  Future<void> _confirmLogOut(BuildContext context) async {
+    final auth = context.read<AuthCubit>();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Log out?'),
+        content: const Text('You will need to log in again.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Log out'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await auth.logOut();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +70,7 @@ class ProfilePage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                                SegmentedButton<ThemeMode>(
+                SegmentedButton<ThemeMode>(
                   segments: const [
                     ButtonSegment(
                         value: ThemeMode.system, label: Text('System')),
@@ -63,7 +83,7 @@ class ProfilePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 OutlinedButton.icon(
-                  onPressed: () => context.read<AuthCubit>().logOut(),
+                  onPressed: () => _confirmLogOut(context),
                   icon: const Icon(Icons.logout_rounded),
                   label: const Text('Log out'),
                 ),

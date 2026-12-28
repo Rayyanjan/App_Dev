@@ -9,4 +9,5 @@ abstract class PlayerRepository {
   Future<Either<Failure, Unit>> sendInvite(Invite invite);
   Future<Either<Failure, Unit>> acceptInvite(Invite invite);
   Future<Either<Failure, Unit>> rejectInvite(Invite invite);
+  Stream<Either<Failure, List<Invite>>> watchSentInvites(String captainId);
 }

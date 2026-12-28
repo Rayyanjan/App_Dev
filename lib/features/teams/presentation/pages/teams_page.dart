@@ -27,6 +27,7 @@ class TeamsPage extends StatelessWidget {
     final cubit = context.read<TeamsCubit>();
     final messenger = ScaffoldMessenger.of(context);
     final List<Sport> sports = context.read<SportsCubit>().state;
+    final formKey = GlobalKey<FormState>();
     var name = '', area = '', sportId = '';
 
     final ok = await showDialog<bool>(
@@ -34,36 +35,52 @@ class TeamsPage extends StatelessWidget {
       builder: (dialog) => AlertDialog(
         title: const Text('New team'),
         content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                decoration: const InputDecoration(labelText: 'Team name'),
-                onChanged: (v) => name = v,
-              ),
-                            DropdownButtonFormField<String>(
-                decoration: const InputDecoration(labelText: 'Area'),
-                items: [
-                  for (final a in karachiAreas)
-                    DropdownMenuItem(value: a, child: Text(a)),
-                ],
-                onChanged: (v) => area = v ?? '',
-              ),
-              DropdownButtonFormField<String>(
-                decoration: const InputDecoration(labelText: 'Sport'),
-                items: [
-                  for (final s in sports)
-                    DropdownMenuItem(value: s.id, child: Text(s.name)),
-                ],
-                onChanged: (v) => sportId = v ?? '',
-              ),
-            ],
+          child: Form(
+            key: formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  decoration: const InputDecoration(labelText: 'Team name'),
+                  onChanged: (v) => name = v,
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Enter a team name'
+                      : null,
+                ),
+                DropdownButtonFormField<String>(
+                  decoration: const InputDecoration(labelText: 'Area'),
+                  items: [
+                    for (final a in karachiAreas)
+                      DropdownMenuItem(value: a, child: Text(a)),
+                  ],
+                  onChanged: (v) => area = v ?? '',
+                  validator: (v) => v == null ? 'Pick an area' : null,
+                ),
+                DropdownButtonFormField<String>(
+                  decoration: const InputDecoration(labelText: 'Sport'),
+                  items: [
+                    for (final s in sports)
+                      DropdownMenuItem(value: s.id, child: Text(s.name)),
+                  ],
+                  onChanged: (v) => sportId = v ?? '',
+                  validator: (v) => v == null ? 'Pick a sport' : null,
+                ),
+              ],
+            ),
           ),
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(dialog, true),
-              child: const Text('Create')),
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) Navigator.pop(dialog, true);
+            },
+            child: const Text('Create'),
+          ),
         ],
       ),
     );
@@ -87,6 +104,7 @@ class TeamsPage extends StatelessWidget {
       for (final s in sports)
         if (s.id == team.sportId) ...s.roles,
     ];
+    final formKey = GlobalKey<FormState>();
     var role = '';
     var spots = 1;
 
@@ -94,32 +112,44 @@ class TeamsPage extends StatelessWidget {
       context: context,
       builder: (dialog) => AlertDialog(
         title: Text('${team.name} is looking for'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DropdownButtonFormField<String>(
-              decoration: const InputDecoration(labelText: 'Role'),
-              items: [
-                for (final r in roles)
-                  DropdownMenuItem(value: r, child: Text(r)),
-              ],
-              onChanged: (v) => role = v ?? '',
-            ),
-            DropdownButtonFormField<int>(
-              initialValue: spots,
-              decoration: const InputDecoration(labelText: 'Open spots'),
-              items: [
-                for (var i = 1; i <= 5; i++)
-                  DropdownMenuItem(value: i, child: Text('$i')),
-              ],
-              onChanged: (v) => spots = v ?? 1,
-            ),
-          ],
+        content: Form(
+          key: formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                decoration: const InputDecoration(labelText: 'Role'),
+                items: [
+                  for (final r in roles)
+                    DropdownMenuItem(value: r, child: Text(r)),
+                ],
+                onChanged: (v) => role = v ?? '',
+                validator: (v) => v == null ? 'Pick a role' : null,
+              ),
+              DropdownButtonFormField<int>(
+                initialValue: spots,
+                decoration: const InputDecoration(labelText: 'Open spots'),
+                items: [
+                  for (var i = 1; i <= 5; i++)
+                    DropdownMenuItem(value: i, child: Text('$i')),
+                ],
+                onChanged: (v) => spots = v ?? 1,
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(dialog, true),
-              child: const Text('Post')),
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) Navigator.pop(dialog, true);
+            },
+            child: const Text('Post'),
+          ),
         ],
       ),
     );
@@ -144,6 +174,9 @@ class TeamsPage extends StatelessWidget {
     final sportIcons = {for (final s in sports) s.id: s.iconName};
     final listings = state.listings;
     final teams = state.myTeams;
+        final applied = {
+      for (final a in state.myApplications) a.listingId: a.status,
+    };
 
     Widget body(Widget Function() loaded, bool ready) {
       if (state.error != null) {
@@ -206,19 +239,28 @@ class TeamsPage extends StatelessWidget {
                         title: Text('${l.teamName}: ${l.role}'),
                         subtitle: Text(
                             '${sportNames[l.sportId] ?? l.sportId} • ${l.openSpots} open'),
-                        trailing: l.captainId == userId
+                                                trailing: l.captainId == userId
                             ? const Text('Yours')
-                            : TextButton(
-                                onPressed: () async {
-                                  final messenger =
-                                      ScaffoldMessenger.of(context);
-                                  final error = await context
-                                      .read<TeamsCubit>()
-                                      .apply(l, userId, userName);
-                                  _snack(messenger, error, 'Application sent');
-                                },
-                                child: const Text('Apply'),
-                              ),
+                            : switch (applied[l.id]) {
+                                null => TextButton(
+                                    onPressed: () async {
+                                      final messenger =
+                                          ScaffoldMessenger.of(context);
+                                      final error = await context
+                                          .read<TeamsCubit>()
+                                          .apply(l, userId, userName);
+                                      _snack(messenger, error,
+                                          'Application sent');
+                                    },
+                                    child: const Text('Apply'),
+                                  ),
+                                ApplicationStatus.pending =>
+                                  const Text('Applied'),
+                                ApplicationStatus.accepted =>
+                                  const Text('Joined'),
+                                ApplicationStatus.rejected =>
+                                  const Text('Declined'),
+                              },
                       ),
                     ),
                 ],

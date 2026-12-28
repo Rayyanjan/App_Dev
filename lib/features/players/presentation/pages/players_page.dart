@@ -16,10 +16,11 @@ class PlayersPage extends StatelessWidget {
   final String userName;
   const PlayersPage({super.key, required this.userId, required this.userName});
 
-  Future<void> _editProfile(BuildContext context) async {
+    Future<void> _editProfile(BuildContext context) async {
     final cubit = context.read<PlayersCubit>();
     final messenger = ScaffoldMessenger.of(context);
     final sports = context.read<SportsCubit>().state;
+    final formKey = GlobalKey<FormState>();
     var sportId = '', role = '', area = '';
 
     final ok = await showDialog<bool>(
@@ -28,46 +29,62 @@ class PlayersPage extends StatelessWidget {
         builder: (dialog, setState) => AlertDialog(
           title: const Text('My player profile'),
           content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String>(
-                  decoration: const InputDecoration(labelText: 'Sport'),
-                  items: [
-                    for (final s in sports)
-                      DropdownMenuItem(value: s.id, child: Text(s.name)),
-                  ],
-                  onChanged: (v) => setState(() {
-                    sportId = v ?? '';
-                    role = '';
-                  }),
-                ),
-                DropdownButtonFormField<String>(
-                  key: ValueKey(sportId),
-                  decoration: const InputDecoration(labelText: 'Role'),
-                  items: [
-                    for (final s in sports)
-                      if (s.id == sportId)
-                        for (final r in s.roles)
-                          DropdownMenuItem(value: r, child: Text(r)),
-                  ],
-                  onChanged: (v) => role = v ?? '',
-                ),
-                                DropdownButtonFormField<String>(
-                  decoration: const InputDecoration(labelText: 'Area'),
-                  items: [
-                    for (final a in karachiAreas)
-                      DropdownMenuItem(value: a, child: Text(a)),
-                  ],
-                  onChanged: (v) => area = v ?? '',
-                ),
-              ],
+            child: Form(
+              key: formKey,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<String>(
+                    decoration: const InputDecoration(labelText: 'Sport'),
+                    items: [
+                      for (final s in sports)
+                        DropdownMenuItem(value: s.id, child: Text(s.name)),
+                    ],
+                    onChanged: (v) => setState(() {
+                      sportId = v ?? '';
+                      role = '';
+                    }),
+                    validator: (v) => v == null ? 'Pick a sport' : null,
+                  ),
+                  DropdownButtonFormField<String>(
+                    key: ValueKey(sportId),
+                    decoration: const InputDecoration(labelText: 'Role'),
+                    items: [
+                      for (final s in sports)
+                        if (s.id == sportId)
+                          for (final r in s.roles)
+                            DropdownMenuItem(value: r, child: Text(r)),
+                    ],
+                    onChanged: (v) => role = v ?? '',
+                    validator: (v) => v == null ? 'Pick a role' : null,
+                  ),
+                  DropdownButtonFormField<String>(
+                    decoration: const InputDecoration(labelText: 'Area'),
+                    items: [
+                      for (final a in karachiAreas)
+                        DropdownMenuItem(value: a, child: Text(a)),
+                    ],
+                    onChanged: (v) => area = v ?? '',
+                    validator: (v) => v == null ? 'Pick an area' : null,
+                  ),
+                ],
+              ),
             ),
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(dialog, true),
-                child: const Text('Save')),
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                if (formKey.currentState!.validate()) {
+                  Navigator.pop(dialog, true);
+                }
+              },
+              child: const Text('Save'),
+            ),
           ],
         ),
       ),
@@ -86,9 +103,12 @@ class PlayersPage extends StatelessWidget {
   Future<void> _invite(BuildContext context, FreeAgent agent) async {
     final cubit = context.read<PlayersCubit>();
     final messenger = ScaffoldMessenger.of(context);
+        final invited = {for (final i in cubit.state.sent) i.id};
     final teams = (context.read<TeamsCubit>().state.myTeams ?? [])
         .where((t) =>
-            t.sportId == agent.sportId && !t.memberIds.contains(agent.userId))
+            t.sportId == agent.sportId &&
+            !t.memberIds.contains(agent.userId) &&
+            !invited.contains('${t.id}_${agent.userId}'))
         .toList();
     if (teams.isEmpty) {
       _snack(messenger, 'You have no eligible team for this sport.', '');
@@ -129,6 +149,26 @@ class PlayersPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<PlayersCubit>().state;
+        final myTeams = context.watch<TeamsCubit>().state.myTeams ?? [];
+
+    Widget inviteAction(FreeAgent a) {
+      final sameSport = myTeams.where((t) => t.sportId == a.sportId).toList();
+      final open = sameSport.where((t) => !t.memberIds.contains(a.userId));
+      if (sameSport.isNotEmpty && open.isEmpty) {
+        return const Text('In your team');
+      }
+      final statuses = {for (final i in state.sent) i.id: i.status};
+      if (open.isNotEmpty &&
+          open.every((t) => statuses.containsKey('${t.id}_${a.userId}'))) {
+        final waiting =
+            open.any((t) => statuses['${t.id}_${a.userId}'] == 'pending');
+        return Text(waiting ? 'Invited' : 'Declined');
+      }
+      return TextButton(
+        onPressed: () => _invite(context, a),
+        child: const Text('Invite'),
+      );
+    }
         final sportNames = {
       for (final s in context.watch<SportsCubit>().state) s.id: s.name,
     };
@@ -177,12 +217,8 @@ class PlayersPage extends StatelessWidget {
                 title: Text(a.userName),
                                 subtitle: Text(
                     '${sportNames[a.sportId] ?? a.sportId} • ${a.role} • ${a.area}'),
-                trailing: a.userId == userId
-                    ? const Text('You')
-                    : TextButton(
-                        onPressed: () => _invite(context, a),
-                        child: const Text('Invite'),
-                      ),
+                                trailing:
+                    a.userId == userId ? const Text('You') : inviteAction(a),
               ),
             ),
             tab<Invite>(

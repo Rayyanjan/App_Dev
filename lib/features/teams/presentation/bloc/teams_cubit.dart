@@ -8,16 +8,34 @@ import '../../domain/usecases/team_usecases.dart';
 class TeamsState extends Equatable {
   final List<Listing>? listings; // null while loading
   final List<Team>? myTeams;
+  final List<Application> myApplications;
   final String? error;
-  const TeamsState({this.listings, this.myTeams, this.error});
+  const TeamsState({
+    this.listings,
+    this.myTeams,
+    this.myApplications = const [],
+    this.error,
+  });
+
+  TeamsState copyWith({
+    List<Listing>? listings,
+    List<Team>? myTeams,
+    List<Application>? myApplications,
+  }) =>
+      TeamsState(
+        listings: listings ?? this.listings,
+        myTeams: myTeams ?? this.myTeams,
+        myApplications: myApplications ?? this.myApplications,
+      );
 
   @override
-  List<Object?> get props => [listings, myTeams, error];
+  List<Object?> get props => [listings, myTeams, myApplications, error];
 }
 
 class TeamsCubit extends Cubit<TeamsState> {
   final WatchOpenListings watchOpenListings;
   final WatchMyTeams watchMyTeams;
+  final WatchMyApplications watchMyApplications;
   final CreateTeam createTeam;
   final CreateListing createListing;
   final ApplyToListing applyToListing;
@@ -26,6 +44,7 @@ class TeamsCubit extends Cubit<TeamsState> {
   TeamsCubit({
     required this.watchOpenListings,
     required this.watchMyTeams,
+    required this.watchMyApplications,
     required this.createTeam,
     required this.createListing,
     required this.applyToListing,
@@ -39,11 +58,15 @@ class TeamsCubit extends Cubit<TeamsState> {
     emit(const TeamsState());
     _subs.add(watchOpenListings().listen((r) => r.fold(
           (f) => emit(TeamsState(error: f.message)),
-          (l) => emit(TeamsState(listings: l, myTeams: state.myTeams)),
+          (l) => emit(state.copyWith(listings: l)),
         )));
     _subs.add(watchMyTeams(userId).listen((r) => r.fold(
           (f) => emit(TeamsState(error: f.message)),
-          (t) => emit(TeamsState(listings: state.listings, myTeams: t)),
+          (t) => emit(state.copyWith(myTeams: t)),
+        )));
+    _subs.add(watchMyApplications(userId).listen((r) => r.fold(
+          (f) => emit(TeamsState(error: f.message)),
+          (a) => emit(state.copyWith(myApplications: a)),
         )));
   }
 

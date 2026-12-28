@@ -199,6 +199,7 @@ void _initTeams() {
   sl.registerFactory(() => TeamsCubit(
         watchOpenListings: sl(),
         watchMyTeams: sl(),
+        watchMyApplications: sl(),
         createTeam: sl(),
         createListing: sl(),
         applyToListing: sl(),

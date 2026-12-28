@@ -11,11 +11,28 @@ import '../../../../core/error/failures.dart';
 class PlayersState extends Equatable {
   final List<FreeAgent>? agents; // null while loading
   final List<Invite>? invites;
+  final List<Invite> sent;
   final String? error;
-  const PlayersState({this.agents, this.invites, this.error});
+  const PlayersState({
+    this.agents,
+    this.invites,
+    this.sent = const [],
+    this.error,
+  });
+
+  PlayersState copyWith({
+    List<FreeAgent>? agents,
+    List<Invite>? invites,
+    List<Invite>? sent,
+  }) =>
+      PlayersState(
+        agents: agents ?? this.agents,
+        invites: invites ?? this.invites,
+        sent: sent ?? this.sent,
+      );
 
   @override
-  List<Object?> get props => [agents, invites, error];
+  List<Object?> get props => [agents, invites, sent, error];
 }
 
 class PlayersCubit extends Cubit<PlayersState> {
@@ -36,13 +53,17 @@ class PlayersCubit extends Cubit<PlayersState> {
     }
     _subs.clear();
     emit(const PlayersState());
-    _subs.add(repository.watchFreeAgents().listen((r) => r.fold(
+        _subs.add(repository.watchFreeAgents().listen((r) => r.fold(
           (f) => emit(PlayersState(error: f.message)),
-          (a) => emit(PlayersState(agents: a, invites: state.invites)),
+          (a) => emit(state.copyWith(agents: a)),
         )));
     _subs.add(repository.watchMyInvites(userId).listen((r) => r.fold(
           (f) => emit(PlayersState(error: f.message)),
-          (i) => emit(PlayersState(agents: state.agents, invites: i)),
+          (i) => emit(state.copyWith(invites: i)),
+        )));
+    _subs.add(repository.watchSentInvites(userId).listen((r) => r.fold(
+          (f) => emit(PlayersState(error: f.message)),
+          (s) => emit(state.copyWith(sent: s)),
         )));
   }
 
