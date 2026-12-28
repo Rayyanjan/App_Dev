@@ -61,6 +61,9 @@ import '../../features/teams/domain/repositories/team_repository.dart';
 import '../../features/teams/domain/usecases/accept_applicant.dart';
 import '../../features/teams/domain/usecases/apply_to_listing.dart';
 
+import '../../features/teams/domain/usecases/team_usecases.dart';
+import '../../features/teams/presentation/bloc/teams_cubit.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -172,4 +175,16 @@ void _initTeams() {
   sl.registerLazySingleton<TeamRepository>(() => TeamRepositoryImpl(sl()));
   sl.registerLazySingleton(() => AcceptApplicant(sl()));
   sl.registerLazySingleton(() => ApplyToListing(sl()));
+
+    sl.registerLazySingleton(() => WatchOpenListings(sl()));
+  sl.registerLazySingleton(() => WatchMyTeams(sl()));
+  sl.registerLazySingleton(() => CreateTeam(sl()));
+  sl.registerLazySingleton(() => CreateListing(sl()));
+  sl.registerFactory(() => TeamsCubit(
+        watchOpenListings: sl(),
+        watchMyTeams: sl(),
+        createTeam: sl(),
+        createListing: sl(),
+        applyToListing: sl(),
+      ));
 }

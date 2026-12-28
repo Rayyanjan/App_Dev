@@ -1,0 +1,44 @@
+import 'package:fpdart/fpdart.dart';
+import '../../../../core/error/failures.dart';
+import '../entities/team_entities.dart';
+import '../repositories/team_repository.dart';
+
+class WatchOpenListings {
+  final TeamRepository repository;
+  const WatchOpenListings(this.repository);
+  Stream<Either<Failure, List<Listing>>> call() =>
+      repository.watchOpenListings();
+}
+
+class WatchMyTeams {
+  final TeamRepository repository;
+  const WatchMyTeams(this.repository);
+  Stream<Either<Failure, List<Team>>> call(String captainId) =>
+      repository.watchMyTeams(captainId);
+}
+
+class CreateTeam {
+  final TeamRepository repository;
+  const CreateTeam(this.repository);
+
+  Future<Either<Failure, Unit>> call(Team team) async {
+    if (team.name.trim().isEmpty ||
+        team.sportId.isEmpty ||
+        team.area.trim().isEmpty) {
+      return const Left(ValidationFailure('Name, sport and area are required.'));
+    }
+    return repository.createTeam(team);
+  }
+}
+
+class CreateListing {
+  final TeamRepository repository;
+  const CreateListing(this.repository);
+
+  Future<Either<Failure, Unit>> call(Listing listing) async {
+    if (listing.role.isEmpty || listing.openSpots < 1) {
+      return const Left(ValidationFailure('Pick a role and at least one spot.'));
+    }
+    return repository.createListing(listing);
+  }
+}

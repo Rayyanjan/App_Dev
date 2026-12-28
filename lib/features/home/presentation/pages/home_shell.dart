@@ -12,9 +12,11 @@ import '../../../venues/presentation/bloc/venues_bloc.dart';
 import '../../../venues/presentation/bloc/venues_event.dart';
 import '../../../venues/presentation/pages/venues_page.dart';
 
-
 import '../../../venues/presentation/bloc/my_venues_cubit.dart';
 import '../../../venues/presentation/pages/my_venues_page.dart';
+
+import '../../../teams/presentation/bloc/teams_cubit.dart';
+import '../../../teams/presentation/pages/teams_page.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -40,17 +42,18 @@ class _HomeShellState extends State<HomeShell> {
         BlocProvider(create: (_) => sl<SportsCubit>()..load()),
         if (ownerId != null)
           BlocProvider(create: (_) => sl<MyVenuesCubit>()..load(ownerId)),
+        if (user != null)
+          BlocProvider(create: (_) => sl<TeamsCubit>()..load(user.id)),
       ],
       child: Scaffold(
         body: IndexedStack(
           index: _index,
           children: [
             const VenuesPage(),
-            const EmptyView(
-              icon: Icons.groups_rounded,
-              title: 'Teams',
-              message: 'Team finder is coming soon.',
-            ),
+                        if (user != null)
+              TeamsPage(userId: user.id, userName: user.name)
+            else
+              const LoadingView(),
             const EmptyView(
               icon: Icons.person_search_rounded,
               title: 'Players',
@@ -65,16 +68,26 @@ class _HomeShellState extends State<HomeShell> {
           onDestinationSelected: (i) => setState(() => _index = i),
           destinations: [
             const NavigationDestination(
-                icon: Icon(Icons.stadium_rounded), label: 'Venues'),
+              icon: Icon(Icons.stadium_rounded),
+              label: 'Venues',
+            ),
             const NavigationDestination(
-                icon: Icon(Icons.groups_rounded), label: 'Teams'),
+              icon: Icon(Icons.groups_rounded),
+              label: 'Teams',
+            ),
             const NavigationDestination(
-                icon: Icon(Icons.person_search_rounded), label: 'Players'),
+              icon: Icon(Icons.person_search_rounded),
+              label: 'Players',
+            ),
             if (ownerId != null)
               const NavigationDestination(
-                  icon: Icon(Icons.storefront_rounded), label: 'My venues'),
+                icon: Icon(Icons.storefront_rounded),
+                label: 'My venues',
+              ),
             const NavigationDestination(
-                icon: Icon(Icons.person_rounded), label: 'Profile'),
+              icon: Icon(Icons.person_rounded),
+              label: 'Profile',
+            ),
           ],
         ),
       ),
@@ -98,7 +111,7 @@ class _ProfileTab extends StatelessWidget {
             IconButton(
               tooltip: 'Seed demo data',
               icon: const Icon(Icons.cloud_upload_rounded),
-                            onPressed: () async {
+              onPressed: () async {
                 final messenger = ScaffoldMessenger.of(context);
                 var message = 'Venues seeded';
                 try {
