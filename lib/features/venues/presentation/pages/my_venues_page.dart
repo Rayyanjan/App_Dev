@@ -87,10 +87,9 @@ class MyVenuesPage extends StatelessWidget {
                                         trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        IconButton(
-                          tooltip: 'Courts',
-                          icon: const Icon(Icons.grid_view_rounded),
+                                                TextButton(
                           onPressed: () => _openUnits(context, venue),
+                          child: const Text('Courts'),
                         ),
                         Switch(
                           value: venue.isActive,
