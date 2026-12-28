@@ -133,8 +133,11 @@ class _VenueFormPageState extends State<VenueFormPage> {
             _chips({for (final s in sports) s.id: s.name}, _sports),
             const SizedBox(height: 16),
             const Text('Features'),
-            _chips(
-              {for (final f in _allFeatures) f: f.replaceAll('_', ' ')},
+                        _chips(
+              {
+                for (final f in _allFeatures)
+                  f: '${f[0].toUpperCase()}${f.substring(1).replaceAll('_', ' ')}',
+              },
               _features,
             ),
             const SizedBox(height: 16),
