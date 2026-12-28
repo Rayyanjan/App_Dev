@@ -66,6 +66,14 @@ import '../../features/teams/presentation/bloc/teams_cubit.dart';
 
 import '../../features/teams/presentation/bloc/applications_cubit.dart';
 
+
+import '../../features/players/data/repositories/player_repository_impl.dart';
+import '../../features/players/domain/repositories/player_repository.dart';
+import '../../features/players/domain/usecases/accept_invite.dart';
+import '../../features/players/domain/usecases/player_usecases.dart';
+import '../../features/players/presentation/bloc/players_cubit.dart';
+
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -78,6 +86,7 @@ Future<void> initDependencies() async {
   _initVenues();
   _initBookings();
   _initTeams();
+  _initPlayers();
 }
 
 void _initAuth() {
@@ -199,4 +208,12 @@ void _initTeams() {
         acceptApplicant: sl(),
         rejectApplicant: sl(),
       ));
+}
+
+void _initPlayers() {
+  sl.registerLazySingleton<PlayerRepository>(() => PlayerRepositoryImpl(sl()));
+  sl.registerLazySingleton(() => SaveProfile(sl()));
+  sl.registerLazySingleton(() => AcceptInvite(sl()));
+  sl.registerFactory(() => PlayersCubit(
+      repository: sl(), saveProfile: sl(), acceptInvite: sl()));
 }

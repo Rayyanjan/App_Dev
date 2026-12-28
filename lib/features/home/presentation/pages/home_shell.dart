@@ -18,6 +18,9 @@ import '../../../venues/presentation/pages/my_venues_page.dart';
 import '../../../teams/presentation/bloc/teams_cubit.dart';
 import '../../../teams/presentation/pages/teams_page.dart';
 
+import '../../../players/presentation/bloc/players_cubit.dart';
+import '../../../players/presentation/pages/players_page.dart';
+
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -44,6 +47,9 @@ class _HomeShellState extends State<HomeShell> {
           BlocProvider(create: (_) => sl<MyVenuesCubit>()..load(ownerId)),
         if (user != null)
           BlocProvider(create: (_) => sl<TeamsCubit>()..load(user.id)),
+
+                  if (user != null)
+          BlocProvider(create: (_) => sl<PlayersCubit>()..load(user.id)),
       ],
       child: Scaffold(
         body: IndexedStack(
@@ -54,11 +60,10 @@ class _HomeShellState extends State<HomeShell> {
               TeamsPage(userId: user.id, userName: user.name)
             else
               const LoadingView(),
-            const EmptyView(
-              icon: Icons.person_search_rounded,
-              title: 'Players',
-              message: 'Player finder is coming soon.',
-            ),
+                        if (user != null)
+              PlayersPage(userId: user.id, userName: user.name)
+            else
+              const LoadingView(),
             if (ownerId != null) MyVenuesPage(ownerId: ownerId),
             const _ProfileTab(),
           ],
