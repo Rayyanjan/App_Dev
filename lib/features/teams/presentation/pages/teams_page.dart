@@ -130,6 +130,9 @@ class TeamsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<TeamsCubit>().state;
+        final sportNames = {
+      for (final s in context.watch<SportsCubit>().state) s.id: s.name,
+    };
     final listings = state.listings;
     final teams = state.myTeams;
 
@@ -188,7 +191,8 @@ class TeamsPage extends StatelessWidget {
                     Card(
                       child: ListTile(
                         title: Text('${l.teamName}: ${l.role}'),
-                        subtitle: Text('${l.sportId} • ${l.openSpots} open'),
+                                                subtitle: Text(
+                            '${sportNames[l.sportId] ?? l.sportId} • ${l.openSpots} open'),
                         trailing: l.captainId == userId
                             ? const Text('Yours')
                             : TextButton(

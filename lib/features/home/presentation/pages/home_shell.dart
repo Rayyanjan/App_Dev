@@ -1,9 +1,7 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
-import '../../../../core/seed/seed_data.dart';
+import 'profile_page.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
@@ -65,7 +63,7 @@ class _HomeShellState extends State<HomeShell> {
             else
               const LoadingView(),
             if (ownerId != null) MyVenuesPage(ownerId: ownerId),
-            const _ProfileTab(),
+            const ProfilePage(),
           ],
         ),
         bottomNavigationBar: NavigationBar(
@@ -100,47 +98,3 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
-class _ProfileTab extends StatelessWidget {
-  const _ProfileTab();
-
-  @override
-  Widget build(BuildContext context) {
-    final state = context.watch<AuthCubit>().state;
-    final user = state is Authenticated ? state.user : null;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profile'),
-        actions: [
-          if (kDebugMode)
-            IconButton(
-              tooltip: 'Seed demo data',
-              icon: const Icon(Icons.cloud_upload_rounded),
-              onPressed: () async {
-                final messenger = ScaffoldMessenger.of(context);
-                var message = 'Venues seeded';
-                try {
-                  await SeedData.seedVenues(FirebaseFirestore.instance);
-                } on FirebaseException catch (e) {
-                  message = 'Seeding failed: ${e.code}';
-                }
-                messenger.showSnackBar(SnackBar(content: Text(message)));
-              },
-            ),
-          IconButton(
-            tooltip: 'Log out',
-            icon: const Icon(Icons.logout_rounded),
-            onPressed: () => context.read<AuthCubit>().logOut(),
-          ),
-        ],
-      ),
-      body: Center(
-        child: Text(
-          user == null ? '' : '${user.name}\n${user.role.name}',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-      ),
-    );
-  }
-}

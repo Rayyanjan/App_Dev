@@ -123,6 +123,9 @@ class PlayersPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<PlayersCubit>().state;
+        final sportNames = {
+      for (final s in context.watch<SportsCubit>().state) s.id: s.name,
+    };
 
     Widget tab<T>(List<T>? list, String empty, Widget Function(T) tile) {
       if (state.error != null) {
@@ -166,7 +169,8 @@ class PlayersPage extends StatelessWidget {
               'No free agents yet',
               (a) => ListTile(
                 title: Text(a.userName),
-                subtitle: Text('${a.sportId} • ${a.role} • ${a.area}'),
+                                subtitle: Text(
+                    '${sportNames[a.sportId] ?? a.sportId} • ${a.role} • ${a.area}'),
                 trailing: a.userId == userId
                     ? const Text('You')
                     : TextButton(
