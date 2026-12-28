@@ -21,11 +21,23 @@ class CreateTeam {
   final TeamRepository repository;
   const CreateTeam(this.repository);
 
-  Future<Either<Failure, Unit>> call(Team team) async {
+  Future<Either<Failure, Unit>> call(
+    Team team, {
+    List<Team> existing = const [],
+  }) async {
     if (team.name.trim().isEmpty ||
         team.sportId.isEmpty ||
         team.area.trim().isEmpty) {
       return const Left(ValidationFailure('Name, sport and area are required.'));
+    }
+    final name = team.name.trim().toLowerCase();
+    final duplicate = existing.any((t) =>
+        t.captainId == team.captainId &&
+        t.sportId == team.sportId &&
+        t.name.trim().toLowerCase() == name);
+    if (duplicate) {
+      return const Left(
+          ValidationFailure('You already have this team for this sport.'));
     }
     return repository.createTeam(team);
   }

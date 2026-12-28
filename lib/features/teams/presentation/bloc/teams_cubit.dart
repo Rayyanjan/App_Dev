@@ -47,9 +47,9 @@ class TeamsCubit extends Cubit<TeamsState> {
         )));
   }
 
-  /// Each action returns an error message, or null on success.
   Future<String?> addTeam(Team team) async =>
-      (await createTeam(team)).fold((f) => f.message, (_) => null);
+      (await createTeam(team, existing: state.myTeams ?? const []))
+          .fold((f) => f.message, (_) => null);
 
   Future<String?> addListing(Listing listing) async =>
       (await createListing(listing)).fold((f) => f.message, (_) => null);
