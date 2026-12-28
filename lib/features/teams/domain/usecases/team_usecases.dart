@@ -42,3 +42,33 @@ class CreateListing {
     return repository.createListing(listing);
   }
 }
+
+class WatchApplicants {
+  final TeamRepository repository;
+  const WatchApplicants(this.repository);
+  Stream<Either<Failure, List<Application>>> call(String captainId) =>
+      repository.watchApplicants(captainId);
+}
+
+class WatchMyApplications {
+  final TeamRepository repository;
+  const WatchMyApplications(this.repository);
+  Stream<Either<Failure, List<Application>>> call(String userId) =>
+      repository.watchMyApplications(userId);
+}
+
+class RejectApplicant {
+  final TeamRepository repository;
+  const RejectApplicant(this.repository);
+
+  Future<Either<Failure, Unit>> call({
+    required Application application,
+    required String userId,
+  }) async {
+    if (application.captainId != userId) {
+      return const Left(
+          PermissionFailure('Only the captain can reject players.'));
+    }
+    return repository.rejectApplicant(application.id);
+  }
+}

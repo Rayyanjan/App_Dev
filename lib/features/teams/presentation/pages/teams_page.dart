@@ -6,6 +6,10 @@ import '../../../sports/presentation/bloc/sports_cubit.dart';
 import '../../domain/entities/team_entities.dart';
 import '../bloc/teams_cubit.dart';
 
+import '../../../../core/di/injection.dart';
+import '../bloc/applications_cubit.dart';
+import 'applications_page.dart';
+
 void _snack(ScaffoldMessengerState messenger, String? error, String success) =>
     messenger.showSnackBar(SnackBar(content: Text(error ?? success)));
 
@@ -144,6 +148,20 @@ class TeamsPage extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Teams'),
+                    actions: [
+            IconButton(
+              tooltip: 'Applications',
+              icon: const Icon(Icons.inbox_rounded),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => BlocProvider(
+                    create: (_) => sl<ApplicationsCubit>()..load(userId),
+                    child: ApplicationsPage(userId: userId),
+                  ),
+                ),
+              ),
+            ),
+          ],
           bottom: const TabBar(
             tabs: [Tab(text: 'Looking for'), Tab(text: 'My teams')],
           ),
