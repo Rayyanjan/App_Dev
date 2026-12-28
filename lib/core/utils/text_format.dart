@@ -1,4 +1,5 @@
 import 'areas.dart';
+import 'package:intl/intl.dart';
 
 /// "abdul fc" becomes "Abdul FC". Also trims and collapses extra spaces.
 String titleCase(String input) => input
@@ -25,3 +26,6 @@ String venueLocation(String area, String address) {
   if (address.toLowerCase().contains(area.toLowerCase())) return address;
   return '$area, $address';
 }
+
+/// 2500 becomes "Rs 2,500".
+String formatRs(num amount) => 'Rs ${NumberFormat('#,##0').format(amount)}';

@@ -5,6 +5,7 @@ import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/booking.dart';
 import '../bloc/venue_bookings_cubit.dart';
 import '../booking_format.dart';
+import '../../../../core/utils/text_format.dart';
 
 class VenueBookingsPage extends StatelessWidget {
   final String venueId;
@@ -68,7 +69,7 @@ class VenueBookingsPage extends StatelessWidget {
                     child: ListTile(
                       title: Text(
                           '${formatDateKey(b.date)}, ${formatMinutes(b.startMinutes)}'),
-                      subtitle: Text('${b.unitName} • Rs ${b.price.round()}'),
+                                            subtitle: Text('${b.unitName} • ${formatRs(b.price)}'),
                       trailing: IconButton(
                         tooltip: 'Cancel booking',
                         icon: const Icon(Icons.event_busy_rounded),

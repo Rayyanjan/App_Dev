@@ -8,6 +8,8 @@ import '../bloc/units_cubit.dart';
 
 import '../../../bookings/presentation/pages/venue_bookings_page.dart';
 
+import '../../../../core/utils/text_format.dart';
+
 class UnitsPage extends StatelessWidget {
   final Venue venue;
   final List<Sport> sports;
@@ -74,8 +76,8 @@ class UnitsPage extends StatelessWidget {
                   child: ListTile(
                     onTap: () => _openForm(context, unit),
                     title: Text(unit.name),
-                    subtitle: Text(
-                      'Rs ${unit.pricePerHour.round()} per hour • '
+                                        subtitle: Text(
+                      '${formatRs(unit.pricePerHour)} per hour • '
                       '${unit.slotMinutes} min',
                     ),
                     trailing: Switch(

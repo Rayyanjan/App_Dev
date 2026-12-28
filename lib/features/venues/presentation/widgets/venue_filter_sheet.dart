@@ -3,6 +3,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/venue_filter.dart';
 import '../bloc/venues_event.dart';
 
+import '../../../../core/utils/text_format.dart';
+
 const _features = {
   'floodlights': 'Floodlights',
   'parking': 'Parking',
@@ -52,7 +54,7 @@ Future<FilterChanged?> showVenueFilterSheet(
                 section('Highest price per hour', [
                   for (final p in const [2000.0, 3000.0, 5000.0])
                     ChoiceChip(
-                      label: Text('Rs ${p.toInt()}'),
+                                            label: Text(formatRs(p)),
                       selected: maxPrice == p,
                       onSelected: (on) =>
                           setState(() => maxPrice = on ? p : null),

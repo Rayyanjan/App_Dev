@@ -155,7 +155,7 @@ class _Content extends StatelessWidget {
         if (unit != null) ...[
           const SizedBox(height: AppSpacing.md),
           Text(
-            '${unit.surface}  •  Rs ${unit.pricePerHour.toStringAsFixed(0)} per hour  •  ${unit.slotMinutes} min slots',
+                       '${unit.surface}  •  ${formatRs(unit.pricePerHour)} per hour  •  ${unit.slotMinutes} min slots',
             style: theme.textTheme.bodyMedium,
           ),
         ],

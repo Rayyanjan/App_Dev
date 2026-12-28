@@ -10,4 +10,8 @@ void main() {
     expect(venueLocation('Gulshan', 'Gulshan, Karachi'), 'Gulshan, Karachi');
     expect(venueLocation('DHA', 'Phase 6'), 'DHA, Phase 6');
   });
+
+    test('formatRs adds thousands separators', () {
+    expect(formatRs(2500), 'Rs 2,500');
+  });
 }
