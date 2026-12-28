@@ -82,11 +82,49 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Temporary: signed-in users can read other collections, writes
-    // are locked until each feature's rules are written.
-    match /{document=**} {
+        match /teams/{teamId} {
       allow read: if request.auth != null;
-      allow write: if false;
+      allow create: if request.auth != null
+        && request.resource.data.captainId == request.auth.uid
+        && request.resource.data.memberIds == [request.auth.uid];
+      allow update: if request.auth != null
+        && resource.data.captainId == request.auth.uid
+        && request.resource.data.captainId == resource.data.captainId;
+    }
+
+    match /listings/{listingId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.captainId == request.auth.uid
+        && get(/databases/$(database)/documents/teams/$(request.resource.data.teamId)).data.captainId
+           == request.auth.uid;
+      allow update: if request.auth != null
+        && resource.data.captainId == request.auth.uid
+        && request.resource.data.captainId == resource.data.captainId
+        && request.resource.data.teamId == resource.data.teamId
+        && request.resource.data.openSpots >= 0;
+    }
+
+    match /applications/{applicationId} {
+      allow get: if request.auth != null && (resource == null
+        || resource.data.userId == request.auth.uid
+        || resource.data.captainId == request.auth.uid);
+      allow list: if request.auth != null
+        && (resource.data.userId == request.auth.uid
+          || resource.data.captainId == request.auth.uid);
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && applicationId == request.resource.data.listingId + '_' + request.auth.uid
+        && get(/databases/$(database)/documents/listings/$(request.resource.data.listingId)).data.captainId
+           == request.resource.data.captainId
+        && get(/databases/$(database)/documents/listings/$(request.resource.data.listingId)).data.teamId
+           == request.resource.data.teamId;
+      allow update: if request.auth != null
+        && resource.data.captainId == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.status in ['accepted', 'rejected']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
     }
   }
 }

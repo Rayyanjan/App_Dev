@@ -55,6 +55,12 @@ import '../../features/venues/presentation/bloc/units_cubit.dart';
 import '../../features/bookings/domain/usecases/watch_venue_bookings.dart';
 import '../../features/bookings/domain/usecases/cancel_venue_booking.dart';
 
+import '../../features/teams/data/datasources/team_remote_data_source.dart';
+import '../../features/teams/data/repositories/team_repository_impl.dart';
+import '../../features/teams/domain/repositories/team_repository.dart';
+import '../../features/teams/domain/usecases/accept_applicant.dart';
+import '../../features/teams/domain/usecases/apply_to_listing.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -66,6 +72,7 @@ Future<void> initDependencies() async {
   _initSports();
   _initVenues();
   _initBookings();
+  _initTeams();
 }
 
 void _initAuth() {
@@ -158,4 +165,11 @@ void _initBookings() {
     sl.registerLazySingleton(() => WatchVenueBookings(sl()));
   sl.registerLazySingleton(() => CancelVenueBooking(sl()));
   
+}
+
+void _initTeams() {
+  sl.registerLazySingleton(() => TeamRemoteDataSource(sl()));
+  sl.registerLazySingleton<TeamRepository>(() => TeamRepositoryImpl(sl()));
+  sl.registerLazySingleton(() => AcceptApplicant(sl()));
+  sl.registerLazySingleton(() => ApplyToListing(sl()));
 }
