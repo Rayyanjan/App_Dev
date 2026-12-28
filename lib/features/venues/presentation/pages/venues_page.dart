@@ -54,6 +54,7 @@ class _VenuesPageState extends State<VenuesPage> {
   Widget build(BuildContext context) {
     final sports = context.watch<SportsCubit>().state;
     final names = {for (final s in sports) s.id: s.name};
+    final icons = {for (final s in sports) s.id: s.iconName};
     final state = context.watch<VenuesBloc>().state;
     final filter = state.filter;
     final bloc = context.read<VenuesBloc>();
@@ -136,9 +137,10 @@ class _VenuesPageState extends State<VenuesPage> {
                 itemCount: venues.length,
                 separatorBuilder: (_, _) =>
                     const SizedBox(height: AppSpacing.md),
-                itemBuilder: (_, i) => VenueCard(
+                                itemBuilder: (_, i) => VenueCard(
                   venue: venues[i],
                   sportNames: names,
+                  sportIcons: icons,
                   onTap: () => Navigator.of(
                     context,
                   ).push(VenueDetailPage.route(venues[i].id)),

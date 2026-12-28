@@ -33,9 +33,13 @@ void main() {
             padding: EdgeInsets.all(16),
             child: SizedBox(
               width: 360,
-              child: VenueCard(
+                            child: VenueCard(
                 venue: venue,
                 sportNames: {'futsal': 'Futsal', 'cricket': 'Cricket'},
+                sportIcons: {
+                  'futsal': 'sports_soccer',
+                  'cricket': 'sports_cricket',
+                },
               ),
             ),
           ),
