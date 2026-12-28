@@ -2,11 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../domain/entities/team_entities.dart';
 
+import '../../../../core/utils/text_format.dart';
+
+
 Team _team(String id, Map<String, dynamic> d) => Team(
       id: id,
-      name: d['name'] as String? ?? '',
+      name: titleCase(d['name'] as String? ?? ''),
       sportId: d['sportId'] as String? ?? '',
-      area: d['area'] as String? ?? '',
+      area: formatArea(d['area'] as String? ?? ''),
       captainId: d['captainId'] as String? ?? '',
       memberIds: List<String>.from(d['memberIds'] as List? ?? const []),
     );
@@ -14,7 +17,7 @@ Team _team(String id, Map<String, dynamic> d) => Team(
 Listing _listing(String id, Map<String, dynamic> d) => Listing(
       id: id,
       teamId: d['teamId'] as String? ?? '',
-      teamName: d['teamName'] as String? ?? '',
+      teamName: titleCase(d['teamName'] as String? ?? ''),
       captainId: d['captainId'] as String? ?? '',
       sportId: d['sportId'] as String? ?? '',
       role: d['role'] as String? ?? '',
@@ -26,10 +29,10 @@ Application _application(String id, Map<String, dynamic> d) => Application(
       id: id,
       listingId: d['listingId'] as String? ?? '',
       teamId: d['teamId'] as String? ?? '',
-      teamName: d['teamName'] as String? ?? '',
+      teamName: titleCase(d['teamName'] as String? ?? ''),
       captainId: d['captainId'] as String? ?? '',
       userId: d['userId'] as String? ?? '',
-      userName: d['userName'] as String? ?? '',
+      userName: titleCase(d['userName'] as String? ?? ''),
       message: d['message'] as String? ?? '',
       status: ApplicationStatus.values.asNameMap()[d['status']] ??
           ApplicationStatus.pending,

@@ -5,6 +5,9 @@ import '../../../sports/presentation/bloc/sports_cubit.dart';
 import '../../domain/entities/venue.dart';
 import '../bloc/venue_form_cubit.dart';
 
+import '../../../../core/utils/areas.dart';
+import '../../../../core/utils/text_format.dart';
+
 class VenueFormPage extends StatefulWidget {
   final String ownerId;
   final Venue? venue;
@@ -18,7 +21,7 @@ class _VenueFormPageState extends State<VenueFormPage> {
   static const _allFeatures = ['floodlights', 'parking', 'changing_rooms'];
 
   late final _name = TextEditingController(text: widget.venue?.name);
-  late final _area = TextEditingController(text: widget.venue?.area);
+    late String? _area = widget.venue?.area;
   late final _address = TextEditingController(text: widget.venue?.address);
   late final _description =
       TextEditingController(text: widget.venue?.description);
@@ -30,7 +33,6 @@ class _VenueFormPageState extends State<VenueFormPage> {
   @override
   void dispose() {
     _name.dispose();
-    _area.dispose();
     _address.dispose();
     _description.dispose();
     super.dispose();
@@ -41,8 +43,8 @@ class _VenueFormPageState extends State<VenueFormPage> {
     final venue = Venue(
       id: old?.id ?? '',
       ownerId: widget.ownerId,
-      name: _name.text.trim(),
-      area: _area.text.trim(),
+      name: titleCase(_name.text),
+      area: _area ?? '',
       address: _address.text.trim(),
       description: _description.text.trim(),
       sportIds: _sports.toList(),
@@ -112,7 +114,19 @@ class _VenueFormPageState extends State<VenueFormPage> {
           padding: const EdgeInsets.all(16),
           children: [
             _field(_name, 'Venue name'),
-            _field(_area, 'Area'),
+                        Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: DropdownButtonFormField<String>(
+                initialValue: _area,
+                decoration: const InputDecoration(labelText: 'Area'),
+                items: [
+                  // Keeps an older, hand-typed area selectable.
+                  for (final a in {...karachiAreas, ?widget.venue?.area})
+                    DropdownMenuItem(value: a, child: Text(a)),
+                ],
+                onChanged: (v) => _area = v,
+              ),
+            ),
             _field(_address, 'Address'),
             _field(_description, 'Description'),
             const Text('Sports'),

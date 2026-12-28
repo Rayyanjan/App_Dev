@@ -4,6 +4,8 @@ import '../../../../core/error/failures.dart';
 import '../../domain/entities/player_entities.dart';
 import '../../domain/repositories/player_repository.dart';
 
+import '../../../../core/utils/text_format.dart';
+
 class PlayerRepositoryImpl implements PlayerRepository {
   final FirebaseFirestore firestore;
   const PlayerRepositoryImpl(this.firestore);
@@ -19,10 +21,10 @@ class PlayerRepositoryImpl implements PlayerRepository {
             final d = doc.data();
             return FreeAgent(
               userId: d['userId'] as String,
-              userName: d['userName'] as String,
+              userName: titleCase(d['userName'] as String),
               sportId: d['sportId'] as String,
               role: d['role'] as String,
-              area: d['area'] as String,
+              area: formatArea(d['area'] as String),
             );
           }).toList()));
 
@@ -33,10 +35,10 @@ class PlayerRepositoryImpl implements PlayerRepository {
                 final d = doc.data();
                 return Invite(
                   teamId: d['teamId'] as String,
-                  teamName: d['teamName'] as String,
+                  teamName: titleCase(d['teamName'] as String),
                   captainId: d['captainId'] as String,
                   userId: d['userId'] as String,
-                  userName: d['userName'] as String,
+                  userName: titleCase(d['userName'] as String),
                   status: d['status'] as String,
                 );
               }).toList()));

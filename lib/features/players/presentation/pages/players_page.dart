@@ -6,6 +6,8 @@ import '../../../teams/presentation/bloc/teams_cubit.dart';
 import '../../domain/entities/player_entities.dart';
 import '../bloc/players_cubit.dart';
 
+import '../../../../core/utils/areas.dart';
+
 void _snack(ScaffoldMessengerState m, String? error, String success) =>
     m.showSnackBar(SnackBar(content: Text(error ?? success)));
 
@@ -51,9 +53,13 @@ class PlayersPage extends StatelessWidget {
                   ],
                   onChanged: (v) => role = v ?? '',
                 ),
-                TextField(
+                                DropdownButtonFormField<String>(
                   decoration: const InputDecoration(labelText: 'Area'),
-                  onChanged: (v) => area = v.trim(),
+                  items: [
+                    for (final a in karachiAreas)
+                      DropdownMenuItem(value: a, child: Text(a)),
+                  ],
+                  onChanged: (v) => area = v ?? '',
                 ),
               ],
             ),

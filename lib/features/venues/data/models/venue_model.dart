@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../domain/entities/venue.dart';
 
+import '../../../../core/utils/text_format.dart';
+
 class VenueModel extends Venue {
   const VenueModel({
     required super.id,
@@ -36,13 +38,13 @@ class VenueModel extends Venue {
         minPricePerHour: v.minPricePerHour,
       );
 
-  factory VenueModel.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
+    factory VenueModel.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
     final d = doc.data() ?? {};
     return VenueModel(
       id: doc.id,
       ownerId: d['ownerId'] as String? ?? '',
-      name: d['name'] as String? ?? '',
-      area: d['area'] as String? ?? '',
+      name: titleCase(d['name'] as String? ?? ''),
+      area: formatArea(d['area'] as String? ?? ''),
       address: d['address'] as String? ?? '',
       description: d['description'] as String? ?? '',
       sportIds: List<String>.from(d['sportIds'] ?? const []),

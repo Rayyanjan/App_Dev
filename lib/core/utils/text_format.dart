@@ -1,3 +1,5 @@
+import 'areas.dart';
+
 /// "abdul fc" becomes "Abdul FC". Also trims and collapses extra spaces.
 String titleCase(String input) => input
     .trim()
@@ -7,6 +9,15 @@ String titleCase(String input) => input
         ? 'FC'
         : w[0].toUpperCase() + w.substring(1))
     .join(' ');
+
+/// "dha" becomes "DHA". Areas not in the list are just capitalised.
+String formatArea(String input) {
+  final typed = input.trim().toLowerCase();
+  for (final area in karachiAreas) {
+    if (area.toLowerCase() == typed) return area;
+  }
+  return titleCase(input);
+}
 
 /// Avoids "Gulshan, Gulshan, Karachi" when the address already names the area.
 String venueLocation(String area, String address) {

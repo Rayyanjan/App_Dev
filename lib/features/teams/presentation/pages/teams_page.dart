@@ -10,6 +10,9 @@ import '../../../../core/di/injection.dart';
 import '../bloc/applications_cubit.dart';
 import 'applications_page.dart';
 
+import '../../../../core/utils/areas.dart';
+import '../../../../core/utils/text_format.dart';
+
 void _snack(ScaffoldMessengerState messenger, String? error, String success) =>
     messenger.showSnackBar(SnackBar(content: Text(error ?? success)));
 
@@ -36,9 +39,13 @@ class TeamsPage extends StatelessWidget {
                 decoration: const InputDecoration(labelText: 'Team name'),
                 onChanged: (v) => name = v,
               ),
-              TextField(
+                            DropdownButtonFormField<String>(
                 decoration: const InputDecoration(labelText: 'Area'),
-                onChanged: (v) => area = v,
+                items: [
+                  for (final a in karachiAreas)
+                    DropdownMenuItem(value: a, child: Text(a)),
+                ],
+                onChanged: (v) => area = v ?? '',
               ),
               DropdownButtonFormField<String>(
                 decoration: const InputDecoration(labelText: 'Sport'),
@@ -61,7 +68,7 @@ class TeamsPage extends StatelessWidget {
     if (ok != true) return;
     final error = await cubit.addTeam(Team(
       id: '',
-      name: name.trim(),
+      name: titleCase(name),
       sportId: sportId,
       area: area.trim(),
       captainId: userId,
