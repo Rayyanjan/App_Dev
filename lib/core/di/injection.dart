@@ -73,6 +73,8 @@ import '../../features/players/domain/usecases/accept_invite.dart';
 import '../../features/players/domain/usecases/player_usecases.dart';
 import '../../features/players/presentation/bloc/players_cubit.dart';
 
+import '../../features/bookings/presentation/bloc/venue_bookings_cubit.dart';
+
 
 final sl = GetIt.instance;
 
@@ -178,6 +180,9 @@ void _initBookings() {
 
     sl.registerLazySingleton(() => WatchVenueBookings(sl()));
   sl.registerLazySingleton(() => CancelVenueBooking(sl()));
+
+    sl.registerFactory(() => VenueBookingsCubit(
+      watchVenueBookings: sl(), cancelVenueBooking: sl()));
   
 }
 
