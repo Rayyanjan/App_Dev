@@ -1,0 +1,36 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+   function me() { return request.auth.uid; }
+    function locker(id) { return /databases/$(database)/documents/lockers/$(id); }
+    function booking() { return /databases/$(database)/documents/bookings/$(me()); }
+
+    match /lockers/{id} {
+      allow read: if request.auth != null;
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'bookedBy'])
+        && (
+          (resource.data.bookedBy == null
+            && request.resource.data.bookedBy == me()
+            && request.resource.data.status == 'booked'
+            && getAfter(booking()).data.lockerId == id)
+          ||
+          (resource.data.bookedBy == me()
+            && request.resource.data.bookedBy == null
+            && request.resource.data.status == 'available'
+            && !existsAfter(booking()))
+        );
+    }
+
+    match /bookings/{uid} {
+      allow read: if request.auth != null && me() == uid;
+      allow create: if request.auth != null && me() == uid
+        && get(locker(request.resource.data.lockerId)).data.bookedBy == null
+        && getAfter(locker(request.resource.data.lockerId)).data.bookedBy == me();
+      allow delete: if request.auth != null && me() == uid
+        && getAfter(locker(resource.data.lockerId)).data.bookedBy == null;
+    }
+  }
+}
