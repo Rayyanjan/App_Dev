@@ -12,3 +12,4 @@ class ReleaseLocker {
     await repository.release(lockerId, uid);
   }
 }
+
