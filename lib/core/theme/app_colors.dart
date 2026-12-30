@@ -23,6 +23,7 @@ class AppColors {
   static const padel = Color(0xFF1FA8B8);
   static const pickleball = Color(0xFF8E5BD6);
   static const cricket = Color(0xFFC9473F);
+  static const badminton = Color(0xFFE91E63);   // pink
 }
 
 

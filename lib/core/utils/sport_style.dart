@@ -6,6 +6,7 @@ Color sportColor(String id) => switch (id) {
       'padel' => AppColors.padel,
       'pickleball' => AppColors.pickleball,
       'cricket' => AppColors.cricket,
+      'Badminton' => AppColors.badminton,
       _ => AppColors.primary,
     };
 
